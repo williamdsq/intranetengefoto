@@ -726,11 +726,57 @@ function editUser(id,nu){
 
 /* ---------- Administração: perfis ---------- */
 function perfisV(){
- $('#main').innerHTML=`<div class="panel"><div class="ph"><div><h3>Perfis de acesso</h3><p class="sample" style="margin:4px 0 0">Matriz de permissões por cargo e setor. Alterações valem para todos os usuários do perfil.</p></div></div>
- <div class="scroll"><table class="mx" style="min-width:980px"><thead><tr><th>Perfil</th><th>Usuários</th>${SYS.map(s=>`<th>${s.n}${vis(s.id)?'':'<div style="font-weight:500">oculto</div>'}</th>`).join('')}</tr></thead><tbody>${S.perfis.map(p=>`<tr><td><b style="font-weight:600">${esc(p.n)}</b><div style="font-size:13px;color:var(--mute)">${esc(p.d)}</div></td><td>${S.users.filter(u=>u.perfil===p.id).length}</td>${SYS.map(s=>`<td><select data-p="${p.id}" data-s="${s.id}" aria-label="${esc(p.n)} em ${s.n}" ${p.admin?'disabled':''}>${LV.map((l,k)=>`<option value="${k}" ${p.p[s.id]===k?'selected':''}>${l}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>
- <p class="sample" style="margin:14px 0 0">O perfil Administrador do portal tem controle total e não pode ser reduzido. RH (ADM) e Marketing (ADM) só abrem para administradores e para quem é do próprio setor, qualquer que seja o perfil. RH e Marketing de consulta ficam abertos a todos.</p></div>
+ const nInd=p=>p.admin?KF.length+S.sgcp.ind.length:KF.filter(([k])=>accHas(kAcc(k),p.id)).length+S.sgcp.ind.filter(x=>accHas(x.acc,p.id)).length,tot=KF.length+S.sgcp.ind.length;
+ $('#main').innerHTML=`<div class="panel"><div class="ph"><div><h3>Perfis de acesso</h3><p class="sample" style="margin:4px 0 0">Matriz de permissões por perfil. Alterações valem para todos os usuários do perfil; exceções por pessoa ficam em Usuários e acessos.</p></div><button class="btn pri" id="pfNew">Novo perfil</button></div>
+ <div class="scroll"><table class="mx" style="min-width:1180px"><thead><tr><th>Perfil</th><th>Usuários</th>${SYS.map(s=>`<th>${s.n}${vis(s.id)?'':'<div style="font-weight:500">oculto</div>'}</th>`).join('')}<th>Assistente de IA</th><th>Indicadores do SGCP</th><th></th></tr></thead><tbody>${S.perfis.map(p=>{const nu=S.users.filter(u=>u.perfil===p.id).length;return `<tr><td><b style="font-weight:600">${esc(p.n)}</b><div style="font-size:13px;color:var(--mute)">${esc(p.d||'')}</div>${p.admin?'':`<button class="lnk" data-pfe="${p.id}" style="font-size:13px">Editar nome</button>`}</td><td>${nu}</td>${SYS.map(s=>`<td><select data-p="${p.id}" data-s="${s.id}" aria-label="${esc(p.n)} em ${s.n}" ${p.admin?'disabled':''}>${LV.map((l,k)=>`<option value="${k}" ${pLv(p,s.id)===k?'selected':''}>${l}</option>`).join('')}</select></td>`).join('')}
+ <td><label class="chk" style="margin:0;min-height:0"><input type="checkbox" data-pia="${p.id}" ${p.admin||p.ia?'checked':''} ${p.admin?'disabled':''} aria-label="Assistente de IA para ${esc(p.n)}"><span style="font-size:13px">${p.admin||p.ia?'Liberado':'Não'}</span></label></td>
+ <td><button class="btn" data-pfi="${p.id}" style="min-height:36px;padding:0 12px;font-size:13px" ${p.admin?'disabled title="Administradores veem todos"':''}>${nInd(p)} de ${tot}</button></td>
+ <td>${p.admin?'':`<button class="lnk" data-pfx="${p.id}" ${nu?`disabled title="Mova os ${nu} usuário(s) para outro perfil antes de excluir"`:''}>Excluir</button>`}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="sample" style="margin:14px 0 0">O perfil Administrador do portal tem controle total e não pode ser reduzido. RH (ADM) e Marketing (ADM) só abrem para administradores e para quem é do próprio setor, qualquer que seja o perfil. RH e Marketing de consulta ficam abertos a todos. O assistente de IA aparece no SGCP para quem tem o perfil liberado e acesso ao SGCP.</p></div>
  <div class="panel" style="margin-top:24px"><div class="ph"><h3>O que cada nível permite</h3></div><div class="kpis" style="margin:0">${[['Sem acesso','O sistema aparece bloqueado e a tentativa fica no log.'],['Leitura','Consulta e visualiza registros.'],['Edição','Cria, preenche e altera registros.'],['Administrador','Configura o sistema e aprova registros.']].map(([a,b],k)=>`<div class="kpi" style="display:block">${lvTag(k)}<p style="margin:10px 0 0;font-size:14px;color:var(--mute)">${b}</p></div>`).join('')}</div></div>`;
- $('#main').querySelector('table').addEventListener('change',e=>{const t=e.target,p=S.perfis.find(x=>x.id===t.dataset.p),s=SYS.find(x=>x.id===t.dataset.s),old=p.p[s.id]||0;p.p[s.id]=+t.value;log(`Alterou perfil ${p.n} (${s.n}: ${LV[old]} → ${LV[+t.value]})`,'Administração');side();toast('Perfil atualizado')});
+ const M=$('#main');
+ M.querySelector('table').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pia){const p=S.perfis.find(x=>x.id===t.dataset.pia);p.ia=t.checked;log(`${t.checked?'Liberou':'Retirou'} o assistente de IA do perfil ${p.n}`,'Administração');save();perfisV();toast('Perfil atualizado');return}
+  if(!t.dataset.p)return;const p=S.perfis.find(x=>x.id===t.dataset.p),s=SYS.find(x=>x.id===t.dataset.s),old=pLv(p,s.id);p.p[s.id]=+t.value;log(`Alterou perfil ${p.n} (${s.n}: ${LV[old]} → ${LV[+t.value]})`,'Administração');save();side();toast('Perfil atualizado')});
+ $('#pfNew').onclick=()=>pfForm(null);
+ M.querySelectorAll('[data-pfe]').forEach(b=>b.onclick=()=>pfForm(S.perfis.find(x=>x.id===b.dataset.pfe)));
+ M.querySelectorAll('[data-pfi]').forEach(b=>b.onclick=()=>pfInd(S.perfis.find(x=>x.id===b.dataset.pfi)));
+ M.querySelectorAll('[data-pfx]').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmar exclusão';return}const p=S.perfis.find(x=>x.id===b.dataset.pfx);if(S.users.some(u=>u.perfil===p.id))return toast('Ainda há usuários neste perfil');S.perfis=S.perfis.filter(x=>x!==p);S.sgcp.ind.forEach(x=>x.acc.perfis=x.acc.perfis.filter(z=>z!==p.id));Object.values(S.sgcp.kacc||{}).forEach(a=>a.perfis=(a.perfis||[]).filter(z=>z!==p.id));log('Excluiu o perfil '+p.n,'Administração');save();perfisV();toast('Perfil excluído')});
+}
+const DLV={reun:{dir:2,ges:3,admn:2,cam:1,com:1}};
+const pLv=(p,s)=>p.admin?3:(p.p[s]!=null?p.p[s]:((DLV[s]||{})[p.id]||0));
+const accHas=(a,pid)=>!!a&&(a.all||(a.perfis||[]).includes(pid));
+function accSet(a,pid,on){a=JSON.parse(JSON.stringify(a||ALL));a.perfis=a.perfis||[];a.setores=a.setores||[];a.users=a.users||[];
+ if(on){if(!a.all&&!a.perfis.includes(pid))a.perfis.push(pid)}else{if(a.all){a.all=false;a.perfis=S.perfis.filter(p=>!p.admin&&p.id!==pid).map(p=>p.id)}else a.perfis=a.perfis.filter(z=>z!==pid)}
+ return a}
+function pfForm(p){
+ const o=modal(`<h3>${p?'Editar perfil':'Novo perfil de acesso'}</h3><form id="pfF"><div class="fld"><label for="pfN">Nome do perfil</label><input id="pfN" required value="${esc(p?p.n:'')}" placeholder="Ex.: CEO, Coordenação, Comercial"></div><div class="fld"><label for="pfD">Descrição</label><input id="pfD" value="${esc(p?p.d||'':'')}" placeholder="Para quem é este perfil"></div>
+ ${p?'':`<div class="fld"><label for="pfC">Começar com os níveis de</label><select id="pfC"><option value="">Nenhum (tudo sem acesso)</option>${S.perfis.filter(x=>!x.admin).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select></div><label class="chk"><input type="checkbox" id="pfIa"> Liberar o assistente de IA do SGCP</label>`}
+ <div class="err" id="pfE" hidden></div><button class="btn pri">${p?'Salvar':'Criar perfil'}</button></form><p class="sample" style="margin:14px 0 0">${p?'Os níveis por sistema e os indicadores são ajustados direto na tabela de perfis.':'Depois de criar, ajuste os níveis de cada sistema na tabela e escolha os indicadores do SGCP que o perfil vê.'}</p>`);
+ o.querySelector('#pfN').focus();
+ o.querySelector('#pfF').onsubmit=e=>{e.preventDefault();const n=o.querySelector('#pfN').value.trim(),d=o.querySelector('#pfD').value.trim(),E=o.querySelector('#pfE');
+  if(!n){E.textContent='Informe o nome';E.hidden=false;return}
+  if(S.perfis.some(x=>x!==p&&x.n.toLowerCase()===n.toLowerCase())){E.textContent='Já existe um perfil com esse nome';E.hidden=false;return}
+  if(p){const old=p.n;p.n=n;p.d=d;log(`Editou o perfil ${old}${old!==n?' → '+n:''}`,'Administração')}
+  else{const base=S.perfis.find(x=>x.id===o.querySelector('#pfC').value);const np={id:'p'+Date.now(),n,d,p:base?JSON.parse(JSON.stringify(base.p)):Object.fromEntries(SYS.map(s=>[s.id,0])),ia:o.querySelector('#pfIa').checked};
+   if(base){SYS.forEach(s=>{if(np.p[s.id]==null)np.p[s.id]=pLv(base,s.id)});S.sgcp.ind.forEach(x=>{if(accHas(x.acc,base.id)&&!x.acc.all)x.acc.perfis.push(np.id)});KF.forEach(([k])=>{const a=kAcc(k);if(!a.all&&accHas(a,base.id)){S.sgcp.kacc=S.sgcp.kacc||{};S.sgcp.kacc[k]=accSet(a,np.id,true)}})}
+   S.perfis.push(np);log(`Criou o perfil ${n}${base?' (a partir de '+base.n+')':''}`,'Administração')}
+  save();o.querySelector('.x').click();perfisV();toast(p?'Perfil atualizado':'Perfil criado')};
+}
+function pfInd(p){
+ const items=[...KF.map(([k,n,d])=>({k:'f:'+k,n,d,g:'Consolidado (topo da visão geral)',on:accHas(kAcc(k),p.id)})),...S.sgcp.ind.map(x=>({k:'i:'+x.id,n:x.n,d:[x.tr?(TR(x.tr)||{n:''}).n:'',(MET[x.m]||{n:''}).n!==x.n?(MET[x.m]||{n:''}).n:'',x.at?'':'oculto para todos'].filter(Boolean).join(' · '),g:'Indicadores cadastrados',on:accHas(x.acc,p.id)}))];
+ const G=[...new Set(items.map(i=>i.g))];
+ const o=modal(`<h3>Indicadores do SGCP · ${esc(p.n)}</h3><p class="sample" style="margin:0 0 14px">Marque os cards que este perfil vê no topo da visão geral do SGCP.</p><form id="piF">${G.map(g=>`<h4 style="font-size:14px;margin:12px 0 4px">${g}</h4>${items.filter(i=>i.g===g).map(i=>`<label class="chk" style="margin:0;min-height:40px"><input type="checkbox" name="pi" value="${i.k}" ${i.on?'checked':''}><span>${esc(i.n)}<small style="display:block;color:var(--mute);font-size:12px">${esc(i.d||'')}</small></span></label>`).join('')}`).join('')}
+ <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn pri">Salvar</button><button type="button" class="btn" id="piAll">Marcar todos</button><button type="button" class="btn" id="piNone">Desmarcar todos</button></div></form><p class="sample" style="margin:14px 0 0">${pLv(p,'sgcp')?'':'<b>Atenção:</b> este perfil está sem acesso ao SGCP, então não vê nenhum card até receber nível Leitura ou maior. '}Quem também vê um card por setor ou por pessoa continua vendo. Novos indicadores são configurados em SGCP → Configurações → Indicadores.</p>`);
+ const F=o.querySelector('#piF');
+ o.querySelector('#piAll').onclick=()=>F.querySelectorAll('input').forEach(i=>i.checked=true);
+ o.querySelector('#piNone').onclick=()=>F.querySelectorAll('input').forEach(i=>i.checked=false);
+ F.onsubmit=e=>{e.preventDefault();const on=new Set([...F.querySelectorAll('input:checked')].map(i=>i.value));let n=0;
+  S.sgcp.kacc=S.sgcp.kacc||{};
+  KF.forEach(([k])=>{const was=accHas(kAcc(k),p.id),now=on.has('f:'+k);if(was!==now){S.sgcp.kacc[k]=accSet(kAcc(k),p.id,now);n++}});
+  S.sgcp.ind.forEach(x=>{const was=accHas(x.acc,p.id),now=on.has('i:'+x.id);if(was!==now){x.acc=accSet(x.acc,p.id,now);n++}});
+  if(n)log(`Alterou os indicadores do SGCP do perfil ${p.n} (${on.size} de ${items.length} visíveis)`,'Administração');
+  save();o.querySelector('.x').click();perfisV();toast(n?'Indicadores atualizados':'Nada mudou')};
 }
 
 /* ---------- Administração: logs ---------- */
@@ -1021,6 +1067,9 @@ const MET={
  tlr:{n:'Lucro do ano (torre)',g:'Visão da torre',tip:'Lucro realizado do ano no cenário escolhido, da visão da torre.',par:'cen',f:(L,x)=>{const o=sumO(MKEYS(new Date().getFullYear()).map(m=>tVal(x.tr,x.cen||'repl',m)));return [mny(o.lr),(o.lrp==null?'—':fv('lrp',o.lrp))+' · '+CEN.find(c=>c[0]===(x.cen||'repl'))[1]]}}
 };
 const ALL={all:true,perfis:[],setores:[],users:[]};
+const KF=[['rec','Receita do ano','Receita consolidada das torres no cenário escolhido'],['mc','Margem (MC)','Margem de contribuição consolidada'],['lr','Lucro realizado','Lucro consolidado no ano'],['ytd','Realizado até o mês','Receita dos meses já fechados']];
+const kAcc=k=>((S.sgcp.kacc||{})[k])||ALL;
+const fk=k=>canSee({acc:kAcc(k)},me());
 if(!S.sgcp.ind)S.sgcp.ind=['cart','saldo','mg','risco'].map(k=>({id:'i_'+k,n:MET[k].n,m:k,tr:'',desc:MET[k].tip,acc:{...ALL},at:true}));
 const canSee=(x,u)=>isAdm(u)||x.acc.all||x.acc.perfis.includes(u.perfil)||x.acc.setores.includes(u.setor)||x.acc.users.includes(u.id);
 const indVal=x=>{const M=MET[x.m];if(!M)return ['—',''];const L=S.sgcp.p.filter(p=>!x.tr||p.tr===x.tr);return M.f(L,x)};
@@ -1033,6 +1082,7 @@ function indCfg(){
  const ck=(nm,v,t,on)=>`<label><input type="checkbox" name="${nm}" value="${esc(v)}" ${on?'checked':''}><span>${esc(t)}</span></label>`;
  $('#sgb').innerHTML=cfgSeg()+`<div style="display:grid;gap:24px"><div class="panel"><div class="ph"><div><h3>Indicadores da visão geral</h3><p class="sample" style="margin:4px 0 0">Aparecem como cards no topo da visão geral do SGCP, na ordem abaixo, só para quem tem acesso. Administradores veem todos.</p></div></div>
  <table class="stack"><thead><tr><th>Indicador</th><th>Valor atual</th><th>Torre</th><th>Quem vê</th><th>Situação</th><th></th></tr></thead><tbody>${I.map((x,k)=>{const [v]=indVal(x);return `<tr><td><b style="font-weight:600">${esc(x.n)}</b><div style="font-size:13px;color:var(--mute)">${esc((MET[x.m]||{n:'—'}).n)}${x.m==='venc'?` · ${x.dias||90} dias`:''}${MET[x.m]&&MET[x.m].par==='cen'?` · ${CEN.find(c=>c[0]===(x.cen||'repl'))[1]}`:''}</div></td><td>${v}</td><td>${x.tr?esc((TR(x.tr)||{n:'—'}).n):'Todas'}</td><td style="max-width:260px">${esc(accTxt(x))}</td><td><span class="pill ${x.at?'ok':''}">${x.at?'Visível':'Oculto'}</span></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="lnk" data-iu="${k}" ${k?'':'disabled'} aria-label="Subir">↑</button><button class="lnk" data-id="${k}" ${k<I.length-1?'':'disabled'} aria-label="Descer">↓</button><button class="lnk" data-ie="${x.id}">Editar</button><button class="lnk" data-ia="${x.id}">${x.at?'Ocultar':'Mostrar'}</button><button class="lnk" data-ix="${x.id}">Excluir</button></div></td></tr>`}).join('')||'<tr><td colspan="6">Nenhum indicador cadastrado.</td></tr>'}</tbody></table></div>
+ <div class="panel"><div class="ph"><div><h3>Cards do consolidado</h3><p class="sample" style="margin:4px 0 0">Os quatro cards fixos do topo (calculados a partir das torres). Escolha quem vê cada um.</p></div></div><table class="stack"><thead><tr><th>Card</th><th>Quem vê</th><th></th></tr></thead><tbody>${KF.map(([k,n,d])=>`<tr><td><b style="font-weight:600">${n}</b><div style="font-size:13px;color:var(--mute)">${d}</div></td><td>${esc(accTxt({acc:kAcc(k)}))}</td><td><button class="lnk" data-kfe="${k}">Editar acesso</button></td></tr>`).join('')}</tbody></table></div>
  <div class="panel" style="max-width:820px"><div class="ph"><h3>${ie?'Editar indicador':'Novo indicador'}</h3></div><form id="iF">
  <div class="g2"><div class="fld"><label for="iN">Nome no card</label><input id="iN" value="${esc(x.n)}" required></div><div class="fld"><label for="iM">O que mede</label><select id="iM">${G.map(g=>`<optgroup label="${g}">${Object.entries(MET).filter(([,m])=>m.g===g).map(([k,m])=>`<option value="${k}" ${k===x.m?'selected':''}>${m.n}</option>`).join('')}</optgroup>`).join('')}</select></div></div>
  <div class="g2"><div class="fld"><label for="iT">Torre</label><select id="iT"><option value="">Todas as torres</option>${S.sgcp.torres.map(t=>`<option value="${t.id}" ${t.id===x.tr?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div><div class="fld" id="iPar"></div></div>
@@ -1049,6 +1099,10 @@ function indCfg(){
  B.querySelectorAll('input[name=iac]').forEach(r=>r.onchange=()=>{$('#iAcc').hidden=r.value==='all'&&r.checked;prev()});
  B.querySelectorAll('#iAcc input,#iT,#iN').forEach(e=>e.addEventListener('input',prev));
  $('#iC')?.addEventListener('click',()=>{ie=null;indCfg()});
+ B.querySelectorAll('[data-kfe]').forEach(b=>b.onclick=()=>{const k=b.dataset.kfe,a=JSON.parse(JSON.stringify(kAcc(k))),SET2=[...new Set(S.users.map(u=>u.setor))].sort(),ck2=(nm,v,t,on)=>`<label><input type="checkbox" name="${nm}" value="${esc(v)}" ${on?'checked':''}><span>${esc(t)}</span></label>`;
+  const o=modal(`<h3>Quem vê · ${KF.find(z=>z[0]===k)[1]}</h3><form id="kF"><label class="chk" style="margin:0"><input type="radio" name="kac" value="all" ${a.all?'checked':''}> Todos com acesso ao SGCP</label><label class="chk" style="margin:0 0 8px"><input type="radio" name="kac" value="sel" ${a.all?'':'checked'}> Somente os selecionados</label><div class="acc" id="kAcc" ${a.all?'hidden':''}><div><b>Perfis</b>${S.perfis.filter(p=>!p.admin).map(p=>ck2('kp',p.id,p.n,(a.perfis||[]).includes(p.id))).join('')}</div><div><b>Setores</b>${SET2.map(z=>ck2('ks',z,z,(a.setores||[]).includes(z))).join('')}</div><div><b>Pessoas</b>${S.users.map(u=>ck2('ku',u.id,u.n,(a.users||[]).includes(u.id))).join('')}</div></div><button class="btn pri" style="margin-top:16px">Salvar</button></form><p class="sample" style="margin:14px 0 0">Administradores veem todos os cards.</p>`);
+  const F=o.querySelector('#kF');F.querySelectorAll('input[name=kac]').forEach(r=>r.onchange=()=>{o.querySelector('#kAcc').hidden=F.querySelector('input[name=kac]:checked').value==='all'});
+  F.onsubmit=e=>{e.preventDefault();const all=F.querySelector('input[name=kac]:checked').value==='all',g=n=>[...F.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);const na={all,perfis:all?[]:g('kp'),setores:all?[]:g('ks'),users:all?[]:g('ku')};S.sgcp.kacc=S.sgcp.kacc||{};S.sgcp.kacc[k]=na;log(`Alterou quem vê o card ${KF.find(z=>z[0]===k)[1]} (${accTxt({acc:na})})`,'SGCP');save();o.querySelector('.x').click();indCfg();toast('Acesso atualizado')}});
  B.querySelectorAll('[data-iu],[data-id]').forEach(b=>b.onclick=()=>{const k=+(b.dataset.iu??b.dataset.id),j=b.dataset.iu!=null?k-1:k+1;[I[k],I[j]]=[I[j],I[k]];save();indCfg()});
  B.querySelectorAll('[data-ie]').forEach(b=>b.onclick=()=>{ie=I.find(z=>z.id===b.dataset.ie);indCfg();$('#iN').focus()});
  B.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{const z=I.find(q=>q.id===b.dataset.ia);z.at=!z.at;log(`${z.at?'Mostrou':'Ocultou'} indicador ${z.n}`,'SGCP');save();indCfg()});
@@ -1126,7 +1180,7 @@ async function gerarPDF(p,btn){
 }
 
 /* ---------- Assistente de IA (gestores e administradores) ---------- */
-const iaOk=u=>u&&lvl(u,'sgcp')>0&&(isAdm(u)||u.perfil==='ges');
+const iaOk=u=>u&&lvl(u,'sgcp')>0&&(isAdm(u)||!!perfil(u).ia||(perfil(u).ia==null&&u.perfil==='ges'));
 let iaTurns=[],iaCtl=null;
 function iaContext(){
  const u=me(),ano=new Date().getFullYear(),MK=MKEYS(ano),f0=v=>Math.round(v||0),pc=v=>v==null?'-':(v*100).toFixed(1)+'%';
@@ -1247,7 +1301,8 @@ function consHTML(){
  const ytdR=D.A[gv.cen].slice(0,D.ci).reduce((a,o)=>a+o.rec,0),ytdM=D.A[gv.cmp].slice(0,D.ci).reduce((a,o)=>a+o.rec,0);
  const dr=dPct(c.rec,m.rec),dl=c.lr-m.lr,pp=(c.mcp!=null&&m.mcp!=null)?Math.round((c.mcp-m.mcp)*1000)/10:null;
  const nT=gv.tr?esc(TR(gv.tr).n):`${T0.length} torre${T0.length>1?'s':''}`;
- const kp=`<div class="kpis">${kv('Receita '+gv.ano,mny(c.rec),`${cN(gv.cen)} · ${dr==null?'—':sg2((dr*100).toLocaleString('pt-BR',{maximumFractionDigits:1}),'%')} vs ${cN(gv.cmp)}`,`Soma da receita de ${nT} no cenário ${cN(gv.cen)}, comparada com ${cN(gv.cmp)} (${mny(m.rec)}).`)}${kv('Margem (MC)',mny(c.mc),`${c.mcp==null?'—':fv('mcp',c.mcp)} · ${pp==null?'—':sg2(pp.toLocaleString('pt-BR'),' p.p.')} vs ${cN(gv.cmp)}`,'Receita − impostos − custos diretos (salários, terceiros, custos e imobilizado).')}${kv('Lucro realizado',mny(c.lr),`${c.lrp==null?'—':fv('lrp',c.lrp)} · ${dl>=0?'+':'−'}${mny(Math.abs(dl)).replace('R$ ','R$ ')} vs ${cN(gv.cmp)}`,'Margem − despesas totais − despesas financeiras.')}${D.ci?kv('Realizado até '+MES[D.ci-1]+'/'+String(gv.ano).slice(2),mny(ytdR),ytdM?`${pct(ytdR/ytdM)} da ${cN(gv.cmp).toLowerCase()} do período`:'—','Receita dos meses já fechados no cenário '+cN(gv.cen)+', comparada com o mesmo período em '+cN(gv.cmp)+'.'):kv('Despesas (totais + financeiras)',mny(c.dt+c.df),c.rec?pct((c.dt+c.df)/c.rec)+' da receita':'—','Despesas lançadas na torre.')}</div>`;
+ const kvF=(k,...a)=>fk(k)?kv(...a):'';let kp=`<div class="kpis">${kvF('rec','Receita '+gv.ano,mny(c.rec),`${cN(gv.cen)} · ${dr==null?'—':sg2((dr*100).toLocaleString('pt-BR',{maximumFractionDigits:1}),'%')} vs ${cN(gv.cmp)}`,`Soma da receita de ${nT} no cenário ${cN(gv.cen)}, comparada com ${cN(gv.cmp)} (${mny(m.rec)}).`)}${kvF('mc','Margem (MC)',mny(c.mc),`${c.mcp==null?'—':fv('mcp',c.mcp)} · ${pp==null?'—':sg2(pp.toLocaleString('pt-BR'),' p.p.')} vs ${cN(gv.cmp)}`,'Receita − impostos − custos diretos (salários, terceiros, custos e imobilizado).')}${kvF('lr','Lucro realizado',mny(c.lr),`${c.lrp==null?'—':fv('lrp',c.lrp)} · ${dl>=0?'+':'−'}${mny(Math.abs(dl)).replace('R$ ','R$ ')} vs ${cN(gv.cmp)}`,'Margem − despesas totais − despesas financeiras.')}${D.ci?kvF('ytd','Realizado até '+MES[D.ci-1]+'/'+String(gv.ano).slice(2),mny(ytdR),ytdM?`${pct(ytdR/ytdM)} da ${cN(gv.cmp).toLowerCase()} do período`:'—','Receita dos meses já fechados no cenário '+cN(gv.cen)+', comparada com o mesmo período em '+cN(gv.cmp)+'.'):kv('Despesas (totais + financeiras)',mny(c.dt+c.df),c.rec?pct((c.dt+c.df)/c.rec)+' da receita':'—','Despesas lançadas na torre.')}</div>`;
+ if(!/class="kpi/.test(kp.slice(18)))kp='';
  const ch=(id,t,sub,leg)=>`<div class="panel gch"><div class="ph"><div><h3>${t}</h3>${sub?`<p class="sample" style="margin:4px 0 0">${sub}</p>`:''}</div>${leg?`<div class="hleg row">${leg}</div>`:''}</div><div class="cw"><svg id="${id}" role="img" aria-label="${t}"></svg><div class="ctip" hidden></div></div></div>`;
  const L=(cls,t)=>`<span><i class="${cls}"></i>${t}</span>`;
  const fin=D.A[gv.cen],lrAc=[];let acc=0;fin.forEach(o=>{acc+=o.lr;lrAc.push(acc)});
@@ -1910,6 +1965,12 @@ function rhV(){
  $('#rhF')?.addEventListener('submit',e=>{e.preventDefault();const n=$('#rn').value.trim(),st=$('#rs').value.trim(),d=$('#rdt').value;if(!n||!st||!d)return;S.aniv.push({id:'a'+Date.now(),n,s:st,d});log('Cadastrou aniversariante '+n,'RH');save();rhV();toast('Aniversariante cadastrado')});
  $('#main').querySelectorAll('[data-rd]').forEach(b=>b.addEventListener('click',()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmar';return}const a=S.aniv.find(x=>x.id===b.dataset.rd);S.aniv=S.aniv.filter(x=>x!==a);log('Removeu aniversariante '+a.n,'RH');save();rhV();toast('Removido')}));
 }
+/* ---------- Migrações de dados (rodam uma vez) ---------- */
+function migrar(){S.mig=S.mig||[];let ch=false;
+ if(!S.mig.includes('ceo')){if(!S.perfis.some(p=>p.id==='ceo'))S.perfis.push({id:'ceo',n:'CEO',d:'Visão executiva de toda a empresa',p:{forms:1,mkt:1,ti:1,rh:1,sms:1,frota:1,docs:1,sgcp:2,reun:2},ia:true});S.mig.push('ceo');ch=true}
+ if(!S.mig.includes('ia')){S.perfis.forEach(p=>{if(p.ia==null)p.ia=p.id==='ges'});S.mig.push('ia');ch=true}
+ if(ch)save()}
+if(!SH)try{migrar()}catch(e){}
 /* ---------- Sessão salva ---------- */
 if(S.me&&me()){$('#pub').hidden=true;$('#app').hidden=false;go('home')}
 
@@ -1924,7 +1985,7 @@ if(S.me&&me()){$('#pub').hidden=true;$('#app').hidden=false;go('home')}
  const last={},chain={},ready={};let ok=false;
  const PARTS={
   users:[()=>S.users,v=>S.users=v,null],perfis:[()=>S.perfis,v=>S.perfis=v,null],news:[()=>S.news,v=>S.news=v,[]],mural:[()=>S.mural,v=>S.mural=v,[]],pops:[()=>S.pops,v=>S.pops=v,[]],aniv:[()=>S.aniv,v=>S.aniv=v,[]],
-  config:[()=>({vis:S.vis,cut:S.sgcp.cut||{},hero:S.heroImg||''}),v=>{S.vis=v.vis||{rh:true,mkt:true};S.sgcp.cut=v.cut||{};if(v.hero)S.heroImg=v.hero;else delete S.heroImg},{vis:{rh:true,mkt:true},cut:{},hero:''}],
+  config:[()=>({vis:S.vis,cut:S.sgcp.cut||{},hero:S.heroImg||'',mig:S.mig||[],kacc:S.sgcp.kacc||{}}),v=>{S.vis=v.vis||{rh:true,mkt:true};S.sgcp.cut=v.cut||{};S.mig=v.mig||[];S.sgcp.kacc=v.kacc||{};if(v.hero)S.heroImg=v.hero;else delete S.heroImg},{vis:{rh:true,mkt:true},cut:{},hero:''}],
   torres:[()=>S.sgcp.torres,v=>S.sgcp.torres=v,[]],ind:[()=>S.sgcp.ind,v=>S.sgcp.ind=v,null],tfin:[()=>S.sgcp.tfin||{},v=>S.sgcp.tfin=v,{}],snap:[()=>S.sgcp.snap||{},v=>S.sgcp.snap=v,{}]
  };
  const keep={users:JSON.parse(JSON.stringify(DEF_USERS)),perfis:JSON.parse(JSON.stringify(S.perfis)),ind:JSON.parse(JSON.stringify(S.sgcp.ind||[]))};
@@ -1952,7 +2013,7 @@ if(S.me&&me()){$('#pub').hidden=true;$('#app').hidden=false;go('home')}
  const busy=()=>{const a=document.activeElement;return (a&&a.matches('input,textarea,select')&&!a.closest('.top'))||!!document.querySelector('.drawer,.mdl')};
  const rerender=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(busy()){pend=true;return}pend=false;try{pubNews();mi=0;mural();heroBg();pubSys()}catch(e){}if(!$('#app').hidden&&me()){quiet=true;try{go(view)}finally{quiet=false}}else if(!$('#app').hidden&&!me()){$('#app').hidden=true;$('#pub').hidden=false}loginBox()},250)};
  document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!busy())rerender()},300));
- const need=Object.keys(PARTS).length+5;let got=0;const done=k=>{if(ready[k])return;ready[k]=1;got++;if(got>=need){ok=true;clearTimeout(slow);$('#pilot').hidden=true;known=new Set(S.sgcp.p.map(p=>p.id));autoIn();rerender()}};
+ const need=Object.keys(PARTS).length+5;let got=0;const done=k=>{if(ready[k])return;ready[k]=1;got++;if(got>=need){ok=true;clearTimeout(slow);$('#pilot').hidden=true;known=new Set(S.sgcp.p.map(p=>p.id));try{migrar()}catch(e){}autoIn();rerender()}};
  const slow=setTimeout(()=>{const b=$('#pilot');b.hidden=false;b.textContent='Não foi possível carregar os dados do piloto ainda. Verifique a conexão; a página tenta de novo sozinha.'},10000);
  Object.entries(PARTS).forEach(([k,[,set,emp]])=>db.doc('app/'+k).onSnapshot(sn=>{if(sn.exists){const v=JSON.parse(JSON.stringify(sn.data().v));last['app/'+k]=JSON.stringify({v});set(v)}else if(!sn.metadata.fromCache){set(emp==null?keep[k]:JSON.parse(JSON.stringify(emp)))}if(!sn.metadata.fromCache)done(k);rerender()},e=>{done(k)}));
  db.collection('chamados').onSnapshot(sn=>{syncArr(S.cham,sn.docs.map(d=>{const r=JSON.parse(JSON.stringify(d.data()));last['chamados/'+r.id]=JSON.stringify(r);return r}));knownC=new Set(S.cham.map(r=>r.id));if(!sn.metadata.fromCache)done('chamados');rerender()},()=>done('chamados'));
