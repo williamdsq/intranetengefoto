@@ -387,6 +387,7 @@ tr:last-child td{border-bottom:0}
 .bp-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.bp-h b{font:700 16px Manrope,sans-serif}.bp-l{overflow:auto}
 .bp-i{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px}.bp-i:hover{background:var(--soft)}.bp-i.new{background:light-dark(#F3F6FF,#111d4d)}.bp-i .hd2{margin-top:6px}.bp-i small{display:block;font-size:11px;color:var(--mute)}.bp-i b{display:block;font-size:14px;font-weight:600;margin:1px 0}.bp-i span{font-size:12px;color:var(--mute)}.hd2.at{background:#F5A524}.hd2.wa{background:#2B59ED}
 .nwel{position:fixed;top:80px;right:20px;z-index:73;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:12px 12px 12px 14px;box-shadow:0 20px 40px -14px #0008;max-width:min(460px,calc(100vw - 24px))}.nwel b{display:block;font-size:15px}.nwel small{color:var(--mute);font-size:13px}.nwi{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--green);display:grid;place-items:center;flex:none}.nwi svg{width:18px;height:18px}.nwel .btn{min-height:38px}.nwel .x{margin:0}
+.sper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex-basis:100%;margin-top:4px}.sper .ml{font-size:13px;font-weight:600;color:var(--mute)}.sper .seg button{font-size:13px;min-height:34px;padding:0 12px}.sper .sct{font-size:14px;font-weight:600;padding:6px 12px;border-radius:8px;background:var(--soft)}.sdt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.sdt input{min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink)}
 .cvb{position:relative;height:10px;border-radius:5px;background:var(--soft)}.cvb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--blue)}.cvb i.lo{background:#F5A524}.cvb span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}tr.tot td{background:light-dark(#EEF9E6,#1d2e14)}
 .avb{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:14px}.avb>div{display:grid;gap:2px;min-width:240px;flex:1}.avb span{color:var(--mute)}.avb.warn{background:light-dark(#FFF8E6,#3a2f10)}.avb .rc{font-style:normal;color:light-dark(#B42318,#FF9B91);font-weight:600}
 .gpm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}.gpm svg{width:16px;height:16px}.gpm b{color:var(--ink)}.gpm select{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:14px;color:var(--ink)}.gpm select.warn{border-color:#F5A524;background:light-dark(#FFF8E6,#3a2f10)}
@@ -733,11 +734,16 @@ function editUser(id,nu){
  <label style="display:flex;gap:10px;align-items:center;margin:20px 0;min-height:44px"><input type="checkbox" id="ua" ${tmp.ativo?'checked':''} style="width:20px;height:20px"> Conta ativa</label>
  ${tmp.novo?'<p class="sample" style="margin:0 0 14px">O usuário entra com a senha padrão e é convidado a criar uma senha pessoal no primeiro acesso.</p>':`<div class="prow" style="margin-bottom:16px"><div><b style="font-weight:600;font-size:15px">Senha</b><div style="font-size:13px;color:var(--mute)">${u.ph?'Senha pessoal definida':'Usando a senha padrão'}</div></div>${u.ph?'<button type="button" class="lnk" data-rst>Redefinir para a senha padrão</button>':''}</div>`}
  <div class="err" id="uerr" hidden></div>
- <div style="display:flex;gap:10px"><button class="btn pri" data-sv>Salvar alterações</button><button class="btn" data-cx>Cancelar</button></div>`};
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-sv>Salvar alterações</button><button class="btn" data-cx>Cancelar</button></div>${!tmp.novo&&isAdm(me())&&u.id!==S.me?'<div style="margin:18px 0 70px;padding-top:14px;border-top:1px solid var(--line)"><button type="button" class="lnk" data-udel style="color:light-dark(#B42318,#FF9B91)">Excluir usuário</button><p class="sample" style="margin:4px 0 0">Remove a conta do portal. O histórico de logs e de reuniões é mantido.</p></div>':''}`};
  render();
  dr.addEventListener('change',e=>{const t=e.target;if(t.id==='up'){grab();tmp.perfil=t.value;render()}else if(t.dataset.s){t.value===''?delete tmp.ov[t.dataset.s]:tmp.ov[t.dataset.s]=+t.value}});
  const grab=()=>{['n:un','email:ue','setor:us','cargo:uc'].forEach(x=>{const [k,i]=x.split(':'),el=dr.querySelector('#'+i);if(el)tmp[k]=el.value.trim()});tmp.ativo=dr.querySelector('#ua').checked};
- dr.addEventListener('click',e=>{const rs=e.target.closest('[data-rst]');if(rs){if(!rs.dataset.arm){rs.dataset.arm=1;rs.textContent='Confirmar redefinição';return}grab();delete u.ph;delete tmp.ph;log('Redefiniu a senha de '+u.email+' para a padrão','Administração');save();render();toast('Senha redefinida para a padrão');return}if(e.target.closest('[data-cx]'))closeDrawer();if(e.target.closest('[data-sv]')){grab();const er=dr.querySelector('#uerr');
+ dr.addEventListener('click',e=>{const ud=e.target.closest('[data-udel]');if(ud){const er=dr.querySelector('#uerr');if(isAdm(u)&&S.users.filter(x=>isAdm(x)&&x.ativo).length<=1){er.textContent='Não é possível excluir o único administrador ativo.';er.hidden=false;return}
+  if(!ud.dataset.arm){ud.dataset.arm=1;ud.textContent='Confirmar exclusão de '+u.n.split(' ')[0];return}
+  S.exu=[...(S.exu||[]).filter(x=>x.id!==u.id),{id:u.id,n:u.n,email:u.email}];S.users=S.users.filter(x=>x.id!==u.id);
+  S.sgcp.p.forEach(p=>{if(p.gid===u.id){p.gid=null}});
+  log('Excluiu o usuário '+u.email,'Administração');save();closeDrawer();usersV();side();toast('Usuário excluído');return}
+ const rs=e.target.closest('[data-rst]');if(rs){if(!rs.dataset.arm){rs.dataset.arm=1;rs.textContent='Confirmar redefinição';return}grab();delete u.ph;delete tmp.ph;log('Redefiniu a senha de '+u.email+' para a padrão','Administração');save();render();toast('Senha redefinida para a padrão');return}if(e.target.closest('[data-cx]'))closeDrawer();if(e.target.closest('[data-sv]')){grab();const er=dr.querySelector('#uerr');
   if(tmp.novo){tmp.email=tmp.email.toLowerCase();if(!tmp.n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tmp.email)||(!SH&&!tmp.email.endsWith('@'+CONFIG.domain))){er.textContent='Informe nome e um e-mail @'+CONFIG.domain;er.hidden=false;return}if(S.users.some(x=>x.email===tmp.email)){er.textContent='Este e-mail já está cadastrado';er.hidden=false;return}delete tmp.novo;S.users.push(tmp);log('Cadastrou usuário '+tmp.email,'Administração')}
   else{const ch=SYS.filter(s=>lvl(u,s.id)!==lvl(tmp,s.id)).map(s=>`${s.n}: ${LV[lvl(u,s.id)]} → ${LV[lvl(tmp,s.id)]}`);Object.assign(u,tmp);log('Alterou permissão de '+u.email+(ch.length?' ('+ch.join('; ')+')':''),'Administração')}
   save();closeDrawer();usersV();side();toast('Acessos atualizados')}});
@@ -960,21 +966,29 @@ function sgCfg(){
 /* ---------- Curva S ---------- */
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const mk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
-let sMode='fin',sF={ct:[],tr:[],g:[]};
+let sMode='fin',sF={ct:[],tr:[],g:[]},sPer='all',sDe='',sAte='';
+const fD3=d=>d.toLocaleDateString('pt-BR');
+function sWin(L){const T=TODAY();if(sF.ct.length===1&&L.length===1){const p=L[0];return [PD(p.i),PD(sgF(p)),'ct']}
+ if(sPer==='3m')return [new Date(T.getFullYear(),T.getMonth(),1),new Date(T.getFullYear(),T.getMonth()+3,0),'3m'];
+ if(sPer==='ano')return [new Date(T.getFullYear(),0,1),new Date(T.getFullYear(),11,31),'ano'];
+ if(sPer==='custom'&&(sDe||sAte))return [sDe?new Date(+sDe.slice(0,4),+sDe.slice(5)-1,1):null,sAte?new Date(+sAte.slice(0,4),+sAte.slice(5),0):null,'custom'];
+ return [null,null,'all']}
 function snapNow(){const k=mk(TODAY());S.sgcp.snap=S.sgcp.snap||{};const o=S.sgcp.snap[k]=S.sgcp.snap[k]||{};let ch=false;S.sgcp.p.forEach(p=>{const a=Math.round(sgAv(p)*1000)/1000;if(o[p.id]!==a){o[p.id]=a;ch=true}});if(ch)save()}
 const sL=()=>S.sgcp.p.filter(p=>ATIVO(p)&&(!sF.ct.length||sF.ct.includes(p.id))&&(!sF.tr.length||sF.tr.includes(p.tr))&&(!sF.g.length||sF.g.includes(p.g)));
 function fisAt(p,d,T){const k=mk(d),sn=S.sgcp.snap&&S.sgcp.snap[k];if(k===mk(T))return sgAv(p);if(sn&&sn[p.id]!=null)return sn[p.id];const i=PD(p.i),f=PD(sgF(p)),pr=x=>(x-i)/((f-i)||1),s1=smooth(pr(T)),a=sgAv(p);return s1>0?Math.min(a,a*smooth(pr(d))/s1):0}
 function curvaS(){
- const L=sL();if(!L.length)return null;
- const A=new Date(Math.min(...L.map(p=>PD(p.i))));A.setDate(1);
- const B=new Date(Math.max(...L.map(p=>PD(sgF(p)))));
+ const L=sL();if(!L.length)return null;const [w0,w1,wk]=sWin(L);
+ const A=new Date(Math.min(...L.map(p=>PD(p.i)),w0?+w0:Infinity));A.setDate(1);
+ const B=new Date(Math.max(...L.map(p=>PD(sgF(p))),w1?+w1:0));
  const T=TODAY(),pts=[];for(let d=new Date(A.getFullYear(),A.getMonth()+1,0);;d=new Date(d.getFullYear(),d.getMonth()+2,0)){pts.push(new Date(Math.min(d,d>T&&mk(d)===mk(T)?T:d)));if(d>=B)break}
  const tot=L.reduce((a,p)=>a+sgV(p),0);
  const rows=pts.map(d=>{const past=d<=T;const pl=L.reduce((a,p)=>{const i=PD(p.i),f=PD(sgF(p));return a+sgV(p)*smooth((d-i)/((f-i)||1))},0);
   const me=past?L.reduce((a,p)=>a+p.med.filter(m=>PD(m.d)<=d).reduce((x,m)=>x+m.v,0),0):null,fa=past?L.reduce((a,p)=>a+p.med.filter(m=>m.f&&PD(m.d)<=d).reduce((x,m)=>x+m.v,0),0):null;
   const fi=past?L.reduce((a,p)=>a+sgV(p)*fisAt(p,d,T),0)/tot:null;
   return {d,pl,me,fa,plP:pl/tot,meP:me==null?null:me/tot,faP:fa==null?null:fa/tot,fi}});
- return {rows,tot,T,B:pts[pts.length-1],n:L.length};
+ let R=rows;if(w0||w1){const a=w0?new Date(w0.getFullYear(),w0.getMonth(),0):null;R=rows.filter(p=>(!a||p.d>a)&&(!w1||p.d<=new Date(w1.getFullYear(),w1.getMonth()+1,0)))}
+ if(R.length<2)R=rows.slice(Math.max(0,rows.indexOf(R[0])-1),rows.indexOf(R[0])+1).filter(Boolean);if(R.length<2)R=rows;
+ return {rows:R,tot,T,B:R[R.length-1].d,n:L.length,win:wk,w0,w1,zoom:wk!=='all'};
 }
 const SER={pl:['Planejado','sw pl'],me:['Medido','sw me'],fa:['Faturado','sw fa'],fi:['Físico realizado','sw fi']};
 const sKeys=()=>sMode==='fin'?['pl','me','fa']:sMode==='fis'?['pl','fi']:['pl','fi','me','fa'];
@@ -984,19 +998,23 @@ function drawS(){
  if(!C){svg.innerHTML='';sum.textContent='Nenhum contrato ativo com esses filtros.';return}
  const money_=sMode==='fin',val=(p,k)=>money_?p[k]:k==='fi'?p.fi:p[k+'P'];
  const amb=sMode==='amb',W=svg.clientWidth||900,H=320,l=money_?64:48,r=amb?64:16,t=amb?36:16,b=30;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const max=money_?C.tot:1,t0=C.rows[0].d-0,t1=C.B-0,X=d=>l+(d-t0)/((t1-t0)||1)*(W-l-r),Y=v=>t+(1-v/max)*(H-t-b);
- let g='';for(let k=0;k<=4;k++){const v=max*k/4,y=Y(v);g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${money_?(k?mny(v).replace('R$ ',''):'0'):k*25+'%'}</text>${amb?`<text x="${W-r+8}" y="${y+4}" font-size="12" fill="var(--mute)">${k?mny(C.tot*k/4).replace('R$ ',''):'0'}</text>`:''}`}
+ let lo=0,hi=money_?C.tot:1;if(C.zoom){const vs=C.rows.flatMap(p=>sKeys().map(k=>val(p,k))).filter(v=>v!=null);if(vs.length){let a=Math.min(...vs),z=Math.max(...vs);if(z-a<(money_?C.tot:1)*0.01){a=Math.max(0,a-(money_?C.tot:1)*0.02);z=z+(money_?C.tot:1)*0.02}const pd=(z-a)*0.08;lo=Math.max(0,a-pd);hi=z+pd}}
+ const max=hi,t0=C.rows[0].d-0,t1=C.B-0,X=d=>l+(d-t0)/((t1-t0)||1)*(W-l-r),Y=v=>t+(1-(v-lo)/((hi-lo)||1))*(H-t-b);
+ const fP=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:C.zoom?1:0})+'%';
+ let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${money_?(v?mny(v).replace('R$ ',''):'0'):fP(v)}</text>${amb?`<text x="${W-r+8}" y="${y+4}" font-size="12" fill="var(--mute)">${v?mny(C.tot*v).replace('R$ ',''):'0'}</text>`:''}`}
  if(amb)g+=`<line x1="${W-r}" x2="${W-r}" y1="${t}" y2="${H-b}" stroke="var(--line)"/><line x1="${l}" x2="${l}" y1="${t}" y2="${H-b}" stroke="var(--line)"/><text x="${l-8}" y="${t-20}" text-anchor="end" font-size="12" font-weight="700" fill="var(--mute)">%</text><text x="${W-r+8}" y="${t-20}" font-size="12" font-weight="700" fill="var(--mute)">R$</text>`;
- const step=Math.ceil(C.rows.length/(W<560?4:8));C.rows.forEach((p,k)=>{if(k%step===0)g+=`<text x="${X(p.d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${MES[p.d.getMonth()]} ${String(p.d.getFullYear()).slice(2)}</text>`});
+ const step=Math.max(1,Math.ceil(C.rows.length/(W<560?4:8)));C.rows.forEach((p,k)=>{if(k%step===0)g+=`<text x="${X(p.d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${MES[p.d.getMonth()]} ${String(p.d.getFullYear()).slice(2)}</text>`});
  const path=k=>C.rows.filter(p=>val(p,k)!=null).map((p,j)=>`${j?'L':'M'}${X(p.d).toFixed(1)},${Y(val(p,k)).toFixed(1)}`).join('');
  const xt=X(C.T),st={pl:'stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"',me:'stroke="#2B59ED" stroke-width="3"',fa:'stroke="#9DB4F7" stroke-width="3"',fi:'stroke="light-dark(#2E8A10,#96F16F)" stroke-width="3"'};
- g+=`<line x1="${xt}" x2="${xt}" y1="${t}" y2="${H-b}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${xt+6}" y="${t+12}" font-size="12" font-weight="700" fill="var(--mute)">Hoje</text>`;
- sKeys().forEach(k=>g+=`<path d="${path(k)}" fill="none" ${st[k]}/>`);
+ if(C.T>=C.rows[0].d-31*864e5&&C.T<=C.B)g+=`<line x1="${xt}" x2="${xt}" y1="${t}" y2="${H-b}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${xt>W-r-44?xt-6:xt+6}" y="${t+12}" ${xt>W-r-44?'text-anchor="end"':''} font-size="12" font-weight="700" fill="var(--mute)">Hoje</text>`;
+ const dotC={pl:'var(--ink)',me:'#2B59ED',fa:'#9DB4F7',fi:'light-dark(#2E8A10,#96F16F)'};
+ sKeys().forEach(k=>{const pts_=C.rows.filter(p=>val(p,k)!=null);if(pts_.length===1)g+=`<circle cx="${X(pts_[0].d)}" cy="${Y(val(pts_[0],k))}" r="5" fill="${dotC[k]}"/>`;else g+=`<path d="${path(k)}" fill="none" ${st[k]}/>`});
  g+=`<line id="sG" y1="${t}" y2="${H-b}" stroke="var(--mute)" stroke-dasharray="2 3" visibility="hidden"/><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="transparent" id="sHit"/>`;
  svg.innerHTML=g;
+ if(!C.rows.some(p=>p.me!=null)){const a=C.rows[0],z=C.rows[C.rows.length-1];sum.textContent=`${C.n} contrato${C.n>1?'s':''} · ${mny(C.tot)}. Período futuro: planejado acumulado de ${mny(a.pl)} (${pct(a.plP)}) para ${mny(z.pl)} (${pct(z.plP)}) até ${MES[z.d.getMonth()]}/${z.d.getFullYear()}.`}else{
  const cur=C.rows.filter(p=>p.me!=null).pop()||C.rows[0],per=`${MES[cur.d.getMonth()]}/${cur.d.getFullYear()}`,pp=x=>Math.round(x*100),dvf=pp(cur.meP-cur.plP),dvp=pp(cur.fi-cur.plP),w=(x)=>`${Math.abs(x)} p.p. ${x>=0?'acima':'abaixo'}`;
  const nm=`${C.n} contrato${C.n>1?'s':''} · ${mny(C.tot)}`;
- sum.textContent=sMode==='fin'?`${nm}. Medição acumulada ${w(dvf)} do planejado até ${per}: medido ${mny(cur.me)} contra ${mny(cur.pl)} previstos.`:sMode==='fis'?`${nm}. Avanço físico de ${pct(cur.fi)} contra ${pct(cur.plP)} planejado até ${per}: ${w(dvp)}.`:`${nm}. Até ${per}: físico ${pct(cur.fi)} e medido ${pct(cur.meP)}, contra ${pct(cur.plP)} planejado.`;
+ sum.textContent=sMode==='fin'?`${nm}. Medição acumulada ${w(dvf)} do planejado até ${per}: medido ${mny(cur.me)} contra ${mny(cur.pl)} previstos.`:sMode==='fis'?`${nm}. Avanço físico de ${pct(cur.fi)} contra ${pct(cur.plP)} planejado até ${per}: ${w(dvp)}.`:`${nm}. Até ${per}: físico ${pct(cur.fi)} e medido ${pct(cur.meP)}, contra ${pct(cur.plP)} planejado.`;}
  const tip=$('#sTip'),hit=$('#sHit'),G=$('#sG');
  const show=e=>{const bx=svg.getBoundingClientRect(),x=(e.clientX-bx.left)*(W/bx.width);let k=0,bd=1e18;C.rows.forEach((p,j)=>{const dx=Math.abs(X(p.d)-x);if(dx<bd){bd=dx;k=j}});const p=C.rows[k],px=X(p.d);G.setAttribute('x1',px);G.setAttribute('x2',px);G.setAttribute('visibility','visible');
   tip.hidden=false;tip.innerHTML=`<b>${p.d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</b>`+sKeys().filter(k=>val(p,k)!=null).map(k=>`<span><i class="${SER[k][1]}"></i>${SER[k][0]} ${k==='fi'?pct(p.fi):money_?`${mny(p[k])} · ${pct(p[k+'P'])}`:`${pct(p[k+'P'])} · ${mny(p[k])}`}</span>`).join('');
@@ -1007,7 +1025,9 @@ const sRO=new ResizeObserver(()=>drawS());
 function msel(id,label,opts){const sel=sF[id],lab=!sel.length?'Todos':sel.length===1?(opts.find(o=>o[0]===sel[0])||['',''])[1]:sel.length+' selecionados';
  return `<details class="msel" data-ms="${id}"><summary><span class="ml">${label}</span><span class="mv">${esc(lab)}</span></summary><div class="msp">${opts.length>8?`<input class="msq" placeholder="Buscar" aria-label="Buscar ${label}">`:''}<div class="msl">${opts.map(([v,t,sub])=>`<label><input type="checkbox" value="${v}" ${sel.includes(v)?'checked':''}><span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span></label>`).join('')}</div><button type="button" class="lnk" data-msc>Limpar seleção</button></div></details>`}
 function sFilters(){const A=S.sgcp.p.filter(ATIVO);
- return msel('ct','Contratos',A.map(p=>[p.id,p.ct+' · '+p.n,p.cl]))+msel('tr','Torres',S.sgcp.torres.map(t=>[t.id,t.n,t.at?'':'inativa']))+msel('g','Gerentes',[...new Set(A.map(p=>p.g))].sort().map(g=>[g,g]))+(sF.ct.length||sF.tr.length||sF.g.length?'<button type="button" class="lnk" id="sClr">Limpar filtros</button>':'')}
+ return msel('ct','Contratos',A.map(p=>[p.id,p.ct+' · '+p.n,p.cl]))+msel('tr','Torres',S.sgcp.torres.map(t=>[t.id,t.n,t.at?'':'inativa']))+msel('g','Gerentes',[...new Set(A.map(p=>p.g))].sort().map(g=>[g,g]))+(sF.ct.length||sF.tr.length||sF.g.length?'<button type="button" class="lnk" id="sClr">Limpar filtros</button>':'')+sPerHTML()}
+function sPerHTML(){const L=sL();if(sF.ct.length===1&&L.length===1){const p=L[0];return `<div class="sper"><span class="ml">Período</span><span class="sct">Prazo do contrato: ${fD3(PD(p.i))} a ${fD3(PD(sgF(p)))}</span></div>`}
+ return `<div class="sper"><span class="ml">Período</span><div class="seg" style="margin:0">${[['all','Todo o período'],['3m','Próximos 3 meses'],['ano','Até o fim do ano'],['custom','Escolher datas']].map(([k,t])=>`<button type="button" data-sper="${k}" class="${sPer===k?'on':''}">${t}</button>`).join('')}</div>${sPer==='custom'?`<label class="sdt">De <input type="month" id="sDe" value="${sDe}"></label><label class="sdt">Até <input type="month" id="sAte" value="${sAte}"></label>`:''}</div>`}
 function sPanel(){
  return `<div class="panel" style="margin-bottom:24px" id="sP"><div class="ph"><div><h3>Curva S</h3><p class="sample" id="sSum" style="margin:4px 0 0"></p></div><div class="seg" style="margin:0">${[['fin','Financeiro'],['fis','Físico'],['amb','Ambos']].map(([k,t])=>`<button type="button" data-sm="${k}" class="${sMode===k?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="sfil" id="sFil">${sFilters()}</div><div class="hleg row" id="sLeg" style="margin:4px 0 8px"></div>
@@ -1022,7 +1042,9 @@ function sBind(){
   d.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{sF[id]=[...d.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);refil()});
   d.querySelector('[data-msc]').onclick=()=>{sF[id]=[];refil()};
   const q=d.querySelector('.msq');if(q)q.oninput=()=>{const v=q.value.toLowerCase();d.querySelectorAll('.msl label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(v))}});
-  const c=$('#sClr');if(c)c.onclick=()=>{sF={ct:[],tr:[],g:[]};refil()}};
+  const c=$('#sClr');if(c)c.onclick=()=>{sF={ct:[],tr:[],g:[]};refil()};
+  P.querySelectorAll('[data-sper]').forEach(b=>b.onclick=()=>{sPer=b.dataset.sper;if(sPer==='custom'&&!sDe&&!sAte){const T=TODAY();sDe=`${T.getFullYear()}-01`;sAte=`${T.getFullYear()}-12`}refil()});
+  const de=$('#sDe'),at=$('#sAte');if(de)de.onchange=()=>{sDe=de.value;if(sAte&&sDe>sAte)sAte=sDe;refil()};if(at)at.onchange=()=>{sAte=at.value;if(sDe&&sAte<sDe)sDe=sAte;refil()}};
  bindF();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('details.msel'))document.querySelectorAll('details.msel[open]').forEach(d=>d.open=false)});
@@ -1825,7 +1847,7 @@ function chamDet(u,team){
 const PER=[['semanal','Semanal',7],['quinzenal','Quinzenal',14],['mensal','Mensal',1],['bimestral','Bimestral',2],['trimestral','Trimestral',3],['demanda','Sob demanda',0]];
 const DST=['Aberta','Em andamento','Concluída','Cancelada'];
 let rv={tab:'painel',id:null,oc:null,dp:'',dr:'',ds:'abertas'};
-const uN=id=>(S.users.find(u=>u.id===id)||{n:'—'}).n;
+const uN=id=>{const u=S.users.find(u=>u.id===id);if(u)return u.n;const x=(S.exu||[]).find(u=>u.id===id);return x?x.n+' (excluído)':'—'};
 const perN=k=>(PER.find(x=>x[0]===k)||['','—'])[1];
 function nextDates(r,n=3,from=DS(TODAY())){const P=PER.find(x=>x[0]===r.per);if(!P||!P[2]||!r.d0)return [];const out=[];let d=PD(r.d0),k=0;const step=()=>{k++;const x=PD(r.d0);if(r.per==='semanal'||r.per==='quinzenal')x.setDate(x.getDate()+P[2]*k);else x.setMonth(x.getMonth()+P[2]*k);return x};while(DS(d)<from&&k<2000)d=step();while(out.length<n&&k<2000){out.push(DS(d));d=step()}return out}
 const allDec=()=>S.reun.flatMap(r=>(r.occ||[]).flatMap(o=>(o.dec||[]).map(x=>({...x,rid:r.id,oid:o.id,rn:r.n,od:o.d}))));
@@ -2101,7 +2123,7 @@ if(S.me&&me()){$('#pub').hidden=true;$('#app').hidden=false;go('home')}
  const last={},chain={},ready={};let ok=false;
  const PARTS={
   users:[()=>S.users,v=>S.users=v,null],perfis:[()=>S.perfis,v=>S.perfis=v,null],news:[()=>S.news,v=>S.news=v,[]],mural:[()=>S.mural,v=>S.mural=v,[]],pops:[()=>S.pops,v=>S.pops=v,[]],aniv:[()=>S.aniv,v=>S.aniv=v,[]],
-  config:[()=>({vis:S.vis,cut:S.sgcp.cut||{},hero:S.heroImg||'',mig:S.mig||[],kacc:S.sgcp.kacc||{}}),v=>{S.vis=v.vis||{rh:true,mkt:true};S.sgcp.cut=v.cut||{};S.mig=v.mig||[];S.sgcp.kacc=v.kacc||{};if(v.hero)S.heroImg=v.hero;else delete S.heroImg},{vis:{rh:true,mkt:true},cut:{},hero:''}],
+  config:[()=>({vis:S.vis,cut:S.sgcp.cut||{},hero:S.heroImg||'',mig:S.mig||[],kacc:S.sgcp.kacc||{},exu:S.exu||[]}),v=>{S.exu=v.exu||[];S.vis=v.vis||{rh:true,mkt:true};S.sgcp.cut=v.cut||{};S.mig=v.mig||[];S.sgcp.kacc=v.kacc||{};if(v.hero)S.heroImg=v.hero;else delete S.heroImg},{vis:{rh:true,mkt:true},cut:{},hero:''}],
   torres:[()=>S.sgcp.torres,v=>S.sgcp.torres=v,[]],ind:[()=>S.sgcp.ind,v=>S.sgcp.ind=v,null],tfin:[()=>S.sgcp.tfin||{},v=>S.sgcp.tfin=v,{}],snap:[()=>S.sgcp.snap||{},v=>S.sgcp.snap=v,{}],pipe:[()=>S.sgcp.pipe||[],v=>S.sgcp.pipe=v,[]],piper:[()=>S.sgcp.piper||{ano:2027,rows:[]},v=>S.sgcp.piper=v,{ano:2027,rows:[]}]
  };
  const keep={users:JSON.parse(JSON.stringify(DEF_USERS)),perfis:JSON.parse(JSON.stringify(S.perfis)),ind:JSON.parse(JSON.stringify(S.sgcp.ind||[]))};
