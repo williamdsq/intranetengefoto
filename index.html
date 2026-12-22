@@ -187,9 +187,9 @@ pre,.scroll{overflow-x:auto}
 <h3>Entrar no portal</h3>
 <p>Use seu e-mail corporativo. Contas fora do domínio @engefoto.com.br são recusadas.</p>
 <div class="fld"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" placeholder="nome.sobrenome@engefoto.com.br"></div>
+<div class="fld"><label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" placeholder="Sua senha"></div>
 <div class="err" id="emErr" hidden></div>
-<button class="btn pri" style="width:100%;justify-content:center">Continuar</button>
-<div class="demo"><b>Perfis temporários do piloto — entrar como:</b><div id="demoL"></div></div>
+<button class="btn pri" style="width:100%;justify-content:center">Entrar</button>
 </form>
 </div>
 
@@ -616,12 +616,12 @@ const pubSys=()=>{const V=VIS();$('#sistemas').hidden=$('#navSys').hidden=!V.len
 const heroBg=()=>{$('#hbg').style.backgroundImage=`url(${S.heroImg||HERO})`};heroBg();
 
 /* ---------- Login ---------- */
-const openLogin=()=>{$('#login').hidden=false;const er=$('#emErr');if(er)er.hidden=true;const em=$('#em');if(em){em.value='';setTimeout(()=>em.focus(),30)}else setTimeout(()=>($('#pIn')||$('#pOwn')||$('#login .x'))?.focus(),30)};
+const openLogin=()=>{$('#login').hidden=false;const er=$('#emErr');if(er)er.hidden=true;const em=$('#em');if($('#pw'))$('#pw').value='';if(em){em.value='';setTimeout(()=>em.focus(),30)}else setTimeout(()=>($('#pIn')||$('#pOwn')||$('#login .x'))?.focus(),30)};
 document.addEventListener('click',e=>{if(e.target.closest('[data-login]')){e.preventDefault();openLogin()}if(e.target.closest('[data-close]'))$('#login').hidden=true});
 $('#login').addEventListener('click',e=>{if(e.target.id==='login')$('#login').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#login').hidden=true;closeDrawer()}});
-$('#demoL').innerHTML=DEF_USERS.filter(u=>u.ativo).map(u=>u.id).map(id=>{const u=DEF_USERS.find(x=>x.id===id);return `<button type="button" data-demo="${id}"><span class="av" style="width:36px;height:36px;font-size:13px">${ini(u.n)}</span><span>${esc(u.n)}<small>${esc(u.cargo)} · ${esc(perfil(u).n||'')}</small></span></button>`}).join('');
-$('#demoL').addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const u=S.users.find(u=>u.id===b.dataset.demo);if(u)enter(u);else toast(SH?'Perfil não encontrado. Aguarde o carregamento dos dados.':'Perfil não encontrado')});
+if($('#demoL'))$('#demoL').innerHTML=DEF_USERS.filter(u=>u.ativo).map(u=>u.id).map(id=>{const u=DEF_USERS.find(x=>x.id===id);return `<button type="button" data-demo="${id}"><span class="av" style="width:36px;height:36px;font-size:13px">${ini(u.n)}</span><span>${esc(u.n)}<small>${esc(u.cargo)} · ${esc(perfil(u).n||'')}</small></span></button>`}).join('');
+$('#demoL')?.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const u=S.users.find(u=>u.id===b.dataset.demo);if(u)enter(u);else toast(SH?'Perfil não encontrado. Aguarde o carregamento dos dados.':'Perfil não encontrado')});
 let msal=null;
 function msalReady(){if(!CONFIG.clientId||!window.msal)return null;if(!msal)msal=new window.msal.PublicClientApplication({auth:{clientId:CONFIG.clientId,authority:'https://login.microsoftonline.com/'+CONFIG.tenantId,redirectUri:CONFIG.redirectUri},cache:{cacheLocation:'sessionStorage'}});return msal}
 $('#loginF').addEventListener('submit',async e=>{
@@ -630,8 +630,10 @@ $('#loginF').addEventListener('submit',async e=>{
  const m=msalReady();
  if(m){try{const r=await m.loginPopup({scopes:['User.Read'],loginHint:v});const acc=r.account;let u=S.users.find(x=>x.email===acc.username.toLowerCase());if(!u){u={id:'u'+Date.now(),n:acc.name||acc.username,email:acc.username.toLowerCase(),setor:'A definir',cargo:'A definir',perfil:'cam',ov:{},ativo:true};S.users.push(u)}enter(u)}catch(x){er.textContent='Não foi possível entrar pela Microsoft. Tente novamente.';er.hidden=false}return}
  const u=S.users.find(x=>x.email===v);
- if(!u){er.textContent='Conta não cadastrada no portal. Peça liberação ao TI.';er.hidden=false;log('Login recusado (não cadastrado)','Portal','no',{email:v,n:'—'});return}
- enter(u);
+ if(!u){er.textContent='E-mail ou senha incorretos.';er.hidden=false;log('Login recusado (não cadastrado)','Portal','no',{email:v,n:'—'});return}
+ const pw=($('#pw')||{}).value||'';if(!pw){er.textContent='Informe a senha.';er.hidden=false;return}
+ if(!(await pwOk(u,pw))){er.textContent='E-mail ou senha incorretos.';er.hidden=false;log('Login recusado (senha incorreta)','Portal','no',u);return}
+ enter(u);if(u.ativo&&!u.ph)setTimeout(()=>pwForm(true),1300);
 });
 function enter(u){
  if(!u.ativo){const er=$('#emErr');er.textContent='Conta desativada. Fale com o TI.';er.hidden=false;log('Login recusado (conta desativada)','Portal','no',u);return}
@@ -639,17 +641,31 @@ function enter(u){
 }
 function logout(){setTimeout(iaSync,0);log('Logout','Portal');S.me=null;save();$('#app').hidden=true;$('#pub').hidden=false;try{msal&&msal.logoutPopup()}catch(e){}}
 
+/* ---------- Senhas ---------- */
+const PW_PAD='Engefoto@2026';
+async function pwHash(email,pw){const t=new TextEncoder().encode(String(email).toLowerCase()+'|'+pw+'|engefoto-portal');try{const b=await crypto.subtle.digest('SHA-256',t);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of t)h=(h*31+c)|0;return 'x'+(h>>>0).toString(16)}}
+async function pwOk(u,pw){if(!u.ph)return pw===PW_PAD;return (await pwHash(u.email,pw))===u.ph}
+function pwForm(first){const u=me();if(!u)return;
+ const o=modal(`<h3>${first?'Crie uma senha pessoal':'Trocar minha senha'}</h3><p class="sample" style="margin:0 0 14px">${first?'Você entrou com a senha padrão. Para sua segurança, crie uma senha só sua.':'A nova senha vale a partir do próximo login.'}</p><form id="pwF">${first?'':'<div class="fld"><label for="pw0">Senha atual</label><input id="pw0" type="password" autocomplete="current-password"></div>'}<div class="fld"><label for="pw1">Nova senha</label><input id="pw1" type="password" autocomplete="new-password" minlength="8"><small class="sample">Pelo menos 8 caracteres, com letras e números.</small></div><div class="fld"><label for="pw2">Repita a nova senha</label><input id="pw2" type="password" autocomplete="new-password"></div><div class="err" id="pwE" hidden></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri">Salvar senha</button>${first?'<button type="button" class="btn" id="pwL">Agora não</button>':''}</div></form>`);
+ const E=o.querySelector('#pwE'),err=t=>{E.textContent=t;E.hidden=false};
+ o.querySelector('#pwL')?.addEventListener('click',()=>o.querySelector('.x').click());
+ o.querySelector('#pwF').onsubmit=async e=>{e.preventDefault();const p0=(o.querySelector('#pw0')||{}).value,p1=o.querySelector('#pw1').value,p2=o.querySelector('#pw2').value;
+  if(!first&&!(await pwOk(u,p0||'')))return err('Senha atual incorreta.');
+  if(p1.length<8||!/[A-Za-z]/.test(p1)||!/\d/.test(p1))return err('Use pelo menos 8 caracteres, com letras e números.');
+  if(p1===PW_PAD)return err('Escolha uma senha diferente da senha padrão.');
+  if(p1!==p2)return err('As senhas não conferem.');
+  u.ph=await pwHash(u.email,p1);log('Trocou a própria senha','Portal');save();o.querySelector('.x').click();toast('Senha atualizada')}}
 /* ---------- Aplicação ---------- */
 let view='home';
 function side(){
  setTimeout(iaSync,0);
  const u=me();
  const item=(id,label,i,locked)=>`<button data-go="${id}" class="${view===id?'on':''}">${ic(i)}${label}${locked?ic('lock','lk'):''}</button>`;
- $('#side').innerHTML=`<img src="${LOGO}" alt="Engefoto">${item('home','Início','home')}${isAdm(u)&&SYS.some(s=>!vis(s.id)&&['sgcp','reun'].includes(s.id))?`<div class="g">Em preparação · oculto</div>${SYS.filter(s=>!vis(s.id)&&['sgcp','reun'].includes(s.id)).map(s=>item(s.id,s.n,s.i,false)).join('')}`:''}${VIS().length?`<div class="g">Sistemas</div>${VIS().map(s=>item(s.id,s.n+(s.id==='ti'&&tiTeam(u)&&chamFila()?` <span class="adm" style="background:var(--blue);color:#fff">${chamFila()}</span>`:''),s.i,lvl(u,s.id)===0)).join('')}`:''}${(()=>{const ad=Object.keys(ADMV).filter(k=>lvl(u,k)>0);if(!isAdm(u)&&!ad.length)return '';return `<div class="g">Administração</div>${ad.map(k=>item(k,ADMV[k].replace(' (ADM)','')+' <span class="adm">ADM</span>',k==='rhadm'?'rh':'mega')).join('')}${isAdm(u)?item('sistemas','Sistemas do portal','ti')+item('users','Usuários e acessos'+(SH&&SH.pedidos&&SH.pedidos.length?` <span class="adm" style="background:var(--blue);color:#fff">${SH.pedidos.length}</span>`:''),'users')+item('perfis','Perfis de acesso','key')+item('logs','Logs de acesso','log'):''}`})()}<div class="out"><button data-out>${ic('out')}Sair</button></div>`;
+ $('#side').innerHTML=`<img src="${LOGO}" alt="Engefoto">${item('home','Início','home')}${isAdm(u)&&SYS.some(s=>!vis(s.id)&&['sgcp','reun'].includes(s.id))?`<div class="g">Em preparação · oculto</div>${SYS.filter(s=>!vis(s.id)&&['sgcp','reun'].includes(s.id)).map(s=>item(s.id,s.n,s.i,false)).join('')}`:''}${VIS().length?`<div class="g">Sistemas</div>${VIS().map(s=>item(s.id,s.n+(s.id==='ti'&&tiTeam(u)&&chamFila()?` <span class="adm" style="background:var(--blue);color:#fff">${chamFila()}</span>`:''),s.i,lvl(u,s.id)===0)).join('')}`:''}${(()=>{const ad=Object.keys(ADMV).filter(k=>lvl(u,k)>0);if(!isAdm(u)&&!ad.length)return '';return `<div class="g">Administração</div>${ad.map(k=>item(k,ADMV[k].replace(' (ADM)','')+' <span class="adm">ADM</span>',k==='rhadm'?'rh':'mega')).join('')}${isAdm(u)?item('sistemas','Sistemas do portal','ti')+item('users','Usuários e acessos'+(SH&&SH.pedidos&&SH.pedidos.length?` <span class="adm" style="background:var(--blue);color:#fff">${SH.pedidos.length}</span>`:''),'users')+item('perfis','Perfis de acesso','key')+item('logs','Logs de acesso','log'):''}`})()}<div class="out"><button data-pwc>${ic('lock')}Trocar senha</button><button data-out>${ic('out')}Sair</button></div>`;
  const pf=perfil(u);
  $('#me').innerHTML=`${mpHTML(u)}${bellHTML(u)}<div style="text-align:end"><b>${esc(u.n)}</b><small>${esc(u.cargo)} · ${esc(u.setor)}</small></div><span class="av">${ini(u.n)}</span>`;
 }
-$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);$('#side').classList.remove('open')}if(e.target.closest('[data-out]'))logout()});
+$('#side').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);$('#side').classList.remove('open')}if(e.target.closest('[data-out]'))logout();if(e.target.closest('[data-pwc]'))pwForm(false)});
 $('#menuB').addEventListener('click',()=>$('#side').classList.toggle('open'));
 $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
@@ -715,12 +731,13 @@ function editUser(id,nu){
  <h4 style="font-size:16px;margin:22px 0 4px">Acesso por sistema</h4><p class="sample" style="margin:0 0 4px">RH (ADM) e Marketing (ADM): só administradores e quem é do próprio setor. RH e Marketing de consulta: todos.</p><p class="sample" style="margin:0 0 8px">“Do perfil” segue o perfil escolhido acima.</p>
  ${SYS.map(s=>{const pv=(S.perfis.find(p=>p.id===tmp.perfil)||{p:{}}).p[s.id]||0,o=tmp.ov[s.id];return `<div class="prow"><div style="display:flex;gap:10px;align-items:center">${ic(s.i)}<div><b style="font-weight:600;font-size:15px">${s.n}</b><div style="font-size:13px;color:var(--mute)">Perfil: ${LV[pv]}</div></div></div><select data-s="${s.id}" aria-label="Nível em ${s.n}"><option value="">Do perfil (${LV[pv]})</option>${LV.map((l,k)=>`<option value="${k}" ${o===k?'selected':''}>${l}</option>`).join('')}</select></div>`}).join('')}
  <label style="display:flex;gap:10px;align-items:center;margin:20px 0;min-height:44px"><input type="checkbox" id="ua" ${tmp.ativo?'checked':''} style="width:20px;height:20px"> Conta ativa</label>
+ ${tmp.novo?'<p class="sample" style="margin:0 0 14px">O usuário entra com a senha padrão e é convidado a criar uma senha pessoal no primeiro acesso.</p>':`<div class="prow" style="margin-bottom:16px"><div><b style="font-weight:600;font-size:15px">Senha</b><div style="font-size:13px;color:var(--mute)">${u.ph?'Senha pessoal definida':'Usando a senha padrão'}</div></div>${u.ph?'<button type="button" class="lnk" data-rst>Redefinir para a senha padrão</button>':''}</div>`}
  <div class="err" id="uerr" hidden></div>
  <div style="display:flex;gap:10px"><button class="btn pri" data-sv>Salvar alterações</button><button class="btn" data-cx>Cancelar</button></div>`};
  render();
  dr.addEventListener('change',e=>{const t=e.target;if(t.id==='up'){grab();tmp.perfil=t.value;render()}else if(t.dataset.s){t.value===''?delete tmp.ov[t.dataset.s]:tmp.ov[t.dataset.s]=+t.value}});
  const grab=()=>{['n:un','email:ue','setor:us','cargo:uc'].forEach(x=>{const [k,i]=x.split(':'),el=dr.querySelector('#'+i);if(el)tmp[k]=el.value.trim()});tmp.ativo=dr.querySelector('#ua').checked};
- dr.addEventListener('click',e=>{if(e.target.closest('[data-cx]'))closeDrawer();if(e.target.closest('[data-sv]')){grab();const er=dr.querySelector('#uerr');
+ dr.addEventListener('click',e=>{const rs=e.target.closest('[data-rst]');if(rs){if(!rs.dataset.arm){rs.dataset.arm=1;rs.textContent='Confirmar redefinição';return}grab();delete u.ph;delete tmp.ph;log('Redefiniu a senha de '+u.email+' para a padrão','Administração');save();render();toast('Senha redefinida para a padrão');return}if(e.target.closest('[data-cx]'))closeDrawer();if(e.target.closest('[data-sv]')){grab();const er=dr.querySelector('#uerr');
   if(tmp.novo){tmp.email=tmp.email.toLowerCase();if(!tmp.n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(tmp.email)||(!SH&&!tmp.email.endsWith('@'+CONFIG.domain))){er.textContent='Informe nome e um e-mail @'+CONFIG.domain;er.hidden=false;return}if(S.users.some(x=>x.email===tmp.email)){er.textContent='Este e-mail já está cadastrado';er.hidden=false;return}delete tmp.novo;S.users.push(tmp);log('Cadastrou usuário '+tmp.email,'Administração')}
   else{const ch=SYS.filter(s=>lvl(u,s.id)!==lvl(tmp,s.id)).map(s=>`${s.n}: ${LV[lvl(u,s.id)]} → ${LV[lvl(tmp,s.id)]}`);Object.assign(u,tmp);log('Alterou permissão de '+u.email+(ch.length?' ('+ch.join('; ')+')':''),'Administração')}
   save();closeDrawer();usersV();side();toast('Acessos atualizados')}});
@@ -2066,6 +2083,7 @@ function migrar(){S.mig=S.mig||[];let ch=false;
   ['Contratos passam a ter avaliação periódica do gestor','Cada gestor registra no SGCP o faturamento em risco e os riscos contratuais dos seus contratos.','Gestão','12/12','Para antecipar problemas de caixa e de qualidade, os gestores de projeto passam a avaliar seus contratos no SGCP, pelo menos a cada 45 dias. A avaliação registra o faturamento do mês em risco e os riscos contratuais críticos, como multa, glosa ou perda de aceite.\n\nAs informações alimentam os indicadores da diretoria.'],
   ['Boas práticas para operações com drones em campo','Checklist pré-voo, condições climáticas e comunicação com a equipe: os cuidados que evitam retrabalho.','Operação','10/12','Antes de cada voo, confira a bateria, a calibração dos sensores, as condições de vento e a autorização do espaço aéreo. Combine com a equipe de solo os pontos de controle e os horários de voo.\n\nUm bom planejamento evita voos repetidos e garante a qualidade do produto entregue ao cliente.']];
   S.news=N.map(([t,r,c,d,tx],k)=>({id:'nx'+k,t,r,c,d,tx,img:'',pub:true,ex:true}))}S.mig.push('newsdemo');ch=true}
+ if(!S.mig.includes('hide467')&&S.sgcp&&S.sgcp.ind){S.sgcp.ind.forEach(x=>{if(['k4','k6','k7'].includes(x.m))x.at=false});S.mig.push('hide467');ch=true}
  if(ch)save()}
 if(!SH)try{migrar()}catch(e){}
 /* ---------- Sessão salva ---------- */
