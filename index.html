@@ -387,6 +387,8 @@ tr:last-child td{border-bottom:0}
 .bp-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.bp-h b{font:700 16px Manrope,sans-serif}.bp-l{overflow:auto}
 .bp-i{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px}.bp-i:hover{background:var(--soft)}.bp-i.new{background:light-dark(#F3F6FF,#111d4d)}.bp-i .hd2{margin-top:6px}.bp-i small{display:block;font-size:11px;color:var(--mute)}.bp-i b{display:block;font-size:14px;font-weight:600;margin:1px 0}.bp-i span{font-size:12px;color:var(--mute)}.hd2.at{background:#F5A524}.hd2.wa{background:#2B59ED}
 .nwel{position:fixed;top:80px;right:20px;z-index:73;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:12px 12px 12px 14px;box-shadow:0 20px 40px -14px #0008;max-width:min(460px,calc(100vw - 24px))}.nwel b{display:block;font-size:15px}.nwel small{color:var(--mute);font-size:13px}.nwi{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--green);display:grid;place-items:center;flex:none}.nwi svg{width:18px;height:18px}.nwel .btn{min-height:38px}.nwel .x{margin:0}
+.cvb{position:relative;height:10px;border-radius:5px;background:var(--soft)}.cvb i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--blue)}.cvb i.lo{background:#F5A524}.cvb span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}tr.tot td{background:light-dark(#EEF9E6,#1d2e14)}
+.avb{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:14px}.avb>div{display:grid;gap:2px;min-width:240px;flex:1}.avb span{color:var(--mute)}.avb.warn{background:light-dark(#FFF8E6,#3a2f10)}.avb .rc{font-style:normal;color:light-dark(#B42318,#FF9B91);font-weight:600}
 .gpm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}.gpm svg{width:16px;height:16px}.gpm b{color:var(--ink)}.gpm select{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:14px;color:var(--ink)}.gpm select.warn{border-color:#F5A524;background:light-dark(#FFF8E6,#3a2f10)}
 .mpb svg{color:var(--bluet)}
 .kb2{display:flex;gap:6px}
@@ -849,10 +851,10 @@ function sgcpV(){
  if(sg.pid&&cur())return sgProj(banner,l);
  if(sg.det)return sgDet(banner);
  sg.pid=null;
- const tabs=[['geral','Visão geral'],['tor','Visão da torre'],['port','Portfólio'],['ct','Contratos'],['crono','Cronograma'],['fin','Financeiro']].concat(l>=3?[['cfg','Configurações']]:[]);if(sg.tab==='cfg'&&l<3)sg.tab='geral';
+ const tabs=[['geral','Visão geral'],['tor','Visão da torre'],['port','Portfólio'],['ct','Contratos'],['crono','Cronograma'],['fin','Financeiro'],['pipe','Pipeline']].concat(l>=3?[['cfg','Configurações']]:[]);if(sg.tab==='cfg'&&l<3)sg.tab='geral';
  $('#main').innerHTML=banner+`<div class="sghd"><div><h1>SGCP</h1><p>Gestão de contratos e portfólio de projetos</p></div>${l>=2?`<button class="btn go" data-sg="new">Novo projeto</button>`:''}</div>
  <div class="seg">${tabs.map(([k,t])=>`<button data-sgt="${k}" class="${sg.tab===k?'on':''}">${t}</button>`).join('')}</div><div id="sgb"></div>`;
- ({geral:sgGeral,tor:sgTorre,port:sgPort,ct:sgCt,crono:sgCrono,fin:sgFin,cfg:sgCfg})[sg.tab]();
+ ({geral:sgGeral,tor:sgTorre,port:sgPort,ct:sgCt,crono:sgCrono,fin:sgFin,pipe:sgPipe,cfg:sgCfg})[sg.tab]();
 }
 const kv=(t,v,s,tip,det)=>`<div class="kpi kv"><span class="kt">${t}<span class="kb2">${tip?`<button type="button" class="inf" aria-label="Sobre ${t}">i<span role="tooltip">${tip}</span></button>`:''}${det?`<button type="button" class="inf det" data-sgd="${det}" aria-label="Ver detalhes de ${t}" title="Ver detalhes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M9 8h7v7"/></svg></button>`:''}</span></span><b>${v}</b><small>${s}</small></div>`;
 
@@ -1013,7 +1015,7 @@ const brk=(t,G,tot,f=mny)=>{const mx=Math.max(1,...G.map(x=>Math.abs(x[1])));ret
 const wavg=(L,k)=>{const m=new Map();L.forEach(p=>{const g=k(p),o=m.get(g)||[0,0];o[0]+=sgMg(p)*sgV(p);o[1]+=sgV(p);m.set(g,o)});return [...m].map(([g,[a,b]])=>[g,b?a/b:0]).sort((a,b)=>b[1]-a[1])};
 function sgDet(banner){
  const A=S.sgcp.p.filter(ATIVO),cart=A.reduce((a,p)=>a+sgV(p),0);
- const T={cart:'Carteira ativa',saldo:'Saldo a faturar',mg:'Margem prevista',risco:'Projetos em risco'}[sg.det];
+ const T={cart:'Carteira ativa',saldo:'Saldo a faturar',mg:'Margem prevista',risco:'Projetos em risco',pipe:'Pipeline estratégico'}[sg.det];
  let body='';
  if(sg.det==='cart'){
   const L=A.slice().sort((a,b)=>sgV(b)-sgV(a)),orig=A.reduce((a,p)=>a+p.v,0);
@@ -1044,7 +1046,8 @@ function sgDet(banner){
   <div class="grid2e">${brk('Projetos em risco por gestor',grp(R,p=>p.g,()=>1),R.length,v=>v)}${brk('Valor em risco por tipo de serviço',grp(R,p=>p.t,sgV),vr)}</div>
   <div class="panel" style="margin-top:24px;padding:12px 16px"><div class="scroll"><table class="sgt" style="min-width:900px"><thead><tr><th>Projeto</th><th>Gestor</th><th>Situação</th><th>Físico × prazo</th><th>Motivos</th><th>Valor</th></tr></thead><tbody>${R.map(p=>`<tr data-sgp="${p.id}" tabindex="0"><td><small class="cd">${esc(p.c)}</small><b>${esc(p.n)}</b></td><td>${esc(p.g)}</td><td>${stPill(p)}</td><td><div class="avb"><i style="width:${sgAv(p)*100}%"></i><u style="left:${sgPz(p)*100}%"></u></div><small>${pct(sgAv(p))} físico · ${pct(sgPz(p))} do prazo</small></td><td>${why(p).map(x=>`<small style="color:var(--ink)">• ${x}</small>`).join('')}</td><td>${money(sgV(p))}</td></tr>`).join('')||'<tr><td colspan="6">Nenhum projeto em risco.</td></tr>'}</tbody></table></div></div>`;
  }
- $('#main').innerHTML=banner+`<button class="lnk" data-sg="dback">← Voltar à visão geral</button><div class="sghd" style="margin-top:18px"><div><h1>${T}</h1><p>Detalhamento dos projetos ativos do SGCP</p></div></div>${body}`;
+ if(sg.det==='pipe')body=pipeDet();
+ $('#main').innerHTML=banner+`<button class="lnk" data-sg="dback">← Voltar à visão geral</button><div class="sghd" style="margin-top:18px"><div><h1>${T}</h1><p>${sg.det==='pipe'?'Cobertura do pipeline sobre a receita a repor, por torre':'Detalhamento dos projetos ativos do SGCP'}</p></div></div>${body}`;
 }
 
 
@@ -1066,6 +1069,48 @@ const MET={
  tmc:{n:'Margem do ano (torre)',g:'Visão da torre',tip:'Margem (MC R$ e %) do ano no cenário escolhido, da visão da torre.',par:'cen',f:(L,x)=>{const o=sumO(MKEYS(new Date().getFullYear()).map(m=>tVal(x.tr,x.cen||'repl',m)));return [mny(o.mc),(o.mcp==null?'—':fv('mcp',o.mcp))+' · '+CEN.find(c=>c[0]===(x.cen||'repl'))[1]]}},
  tlr:{n:'Lucro do ano (torre)',g:'Visão da torre',tip:'Lucro realizado do ano no cenário escolhido, da visão da torre.',par:'cen',f:(L,x)=>{const o=sumO(MKEYS(new Date().getFullYear()).map(m=>tVal(x.tr,x.cen||'repl',m)));return [mny(o.lr),(o.lrp==null?'—':fv('lrp',o.lrp))+' · '+CEN.find(c=>c[0]===(x.cen||'repl'))[1]]}}
 };
+
+/* ---------- KPIs do CEO ---------- */
+const FAT_E={Alto:1,Médio:.7,Baixo:.4};
+const mcO=o=>o?(+o.rec||0)-(+o.imp||0)-(+o.sal||0)-(+o.ter||0)-(+o.cus||0)-(+o.imo||0):0;
+const pFm=(p,cen,m)=>((p.fin||{})[cen]||{})[m];
+const kTor=x=>x&&x.tr?[x.tr]:S.sgcp.torres.map(t=>t.id);
+const kMes=tr=>{const c=cutOf(tr,'tend'),a=TODAY().getFullYear();return MKEYS(a).filter(m=>c&&m<=c)};
+const kMk=d=>d.slice(0,7),kNow=()=>DS(TODAY()).slice(0,7),mesN=m=>MES[+m.slice(5)-1].slice(0,3)+'/'+m.slice(2,4);
+const fmtD2=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'—';
+const avUlt=p=>(p.av||[]).slice(-1)[0]||null;
+function kLuc(x,meses){const r={mcA:0,mcR:0,dt:0,df:0,rec:0};kTor(x).forEach(tr=>{const ms=meses?meses.filter(m=>kMes(tr).includes(m)):kMes(tr);const T=((S.sgcp.tfin||{})[tr]||{}).tend||{};
+ S.sgcp.p.filter(p=>p.tr===tr).forEach(p=>ms.forEach(m=>{const o=pFm(p,'tend',m);if(!o)return;if(!ATIVO(p))return;r.rec+=+o.rec||0;r.mcA+=mcO(o)}));
+ ms.forEach(m=>{const o=T[m];if(!o)return;r.rec+=+o.rec||0;r.mcR+=mcO(o);r.dt+=+o.dt||0;r.df+=+o.df||0})});
+ r.bo=r.dt-r.mcR;r.v=r.mcA-r.bo-r.df;return r}
+const kComum=x=>{const L=kTor(x).map(tr=>cutOf(tr,'tend')).filter(Boolean).sort();return L[0]||''};
+function kDmc(x){const A=S.sgcp.p.filter(p=>ATIVO(p)&&kTor(x).includes(p.tr));return A.map(p=>{const ks=new Set([...Object.keys(((p.fin||{}).tend)||{}),...Object.keys(((p.fin||{}).base)||{})]);let f=0,b=0;ks.forEach(m=>{f+=mcO(pFm(p,'tend',m));b+=mcO(pFm(p,'base',m))});return {p,f,b,d:f-b}})}
+function kCx(x){const m=kNow(),A=S.sgcp.p.filter(p=>ATIVO(p)&&kTor(x).includes(p.tr));let plan=0,ev=0;const R=A.map(p=>{const pl=+(pFm(p,'repl',m)||{}).rec||0;plan+=pl;const a=avUlt(p);let r=0,src='';if(a&&kMk(a.d)===m){r=Math.min(+a.fr||0,pl||+a.fr||0);src='av';ev++}else if(p.st==='Paralisado'){r=pl;src='par'}return {p,pl,r,src}});const risk=R.reduce((s_,z)=>s_+z.r,0);return {m,plan,risk,ev,R,n:A.length}}
+function kGov(x){const A=S.sgcp.p.filter(p=>ATIVO(p)&&kTor(x).includes(p.tr));if(!A.length)return null;const a0=TODAY().getFullYear();
+ const it=p=>[!!p.gid,!p.est,+p.v>0,+p.orc>0,!!(p.et&&p.et.length),MKEYS(a0).some(m=>pFm(p,'repl',m)),!!p.cl,!!(avUlt(p))];
+ const comp=A.reduce((s_,p)=>{const v=it(p);return s_+v.filter(Boolean).length/v.length},0)/A.length;
+ const lim=DS(new Date(TODAY().getTime()-45*864e5)),aval=A.filter(p=>{const a=avUlt(p);return a&&a.d>=lim}).length/A.length;
+ const AC=S.reun.filter(r=>!x.tr||!r.vinc||kTor(x).includes((S.sgcp.p.find(p=>p.id===r.vinc)||{}).tr)).flatMap(r=>(r.occ||[]).flatMap(o=>o.dec||[])).filter(d=>d.st!=='Cancelada'&&d.prazo&&d.prazo<=DS(TODAY())||(d.st!=='Cancelada'&&['Aberta','Em andamento'].includes(d.st)));
+ const ok=AC.filter(d=>d.st==='Concluída'?(!d.fim||d.fim<=d.prazo):!late(d)).length,pr=AC.length?ok/AC.length:null;
+ const sc=.4*comp+.3*aval+.3*(pr==null?0:pr);return {sc,comp,aval,pr,nA:AC.length}}
+const top=(arr,n)=>[...arr].sort((a,b)=>b-a).slice(0,n).reduce((s_,v)=>s_+v,0);
+function kPipe(x){const P=(S.sgcp.pipe||[]).filter(o=>o.st==='Aberta'&&(!x||!x.tr||o.tr===x.tr));const pond=P.reduce((s_,o)=>s_+(+o.v||0)*((+o.pr||0)/100)*(FAT_E[o.al]||.7),0);
+ const T=TODAY(),mk=k=>{const d=new Date(T.getFullYear(),T.getMonth()+k,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+ const rep=h=>{const past=Array.from({length:h},(_,k)=>mk(-h+k)),fut=Array.from({length:h},(_,k)=>mk(k));let rr=0,bl=0;kTor(x).forEach(tr=>{past.forEach(m=>rr+=tVal(tr,'tend',m).rec)});S.sgcp.p.filter(p=>ATIVO(p)&&kTor(x).includes(p.tr)).forEach(p=>fut.forEach(m=>bl+=+(pFm(p,'tend',m)||{}).rec||0));return {rr,bl,r:Math.max(0,rr-bl)}};
+ return {P,pond,r12:rep(12),r6:rep(6)}}
+const kPR=x=>{const P=S.sgcp.piper||{ano:2027,rows:[]},R=(P.rows||[]).filter(r=>!x||!x.tr||(r.tr||[]).includes(x.tr));return {R,ano:P.ano||2027,at:P.at||'',op:R.reduce((a,r)=>a+(+r.op||0),0),b:R.reduce((a,r)=>a+(+r.b||0),0),p:R.reduce((a,r)=>a+(+r.p||0),0),nec:R.reduce((a,r)=>a+(+r.nec||0),0)}};
+const cob=(p,r)=>r>0?(p/r).toLocaleString('pt-BR',{maximumFractionDigits:2})+'×':(p>0?'coberto':'—');
+const MET_CEO={
+ k1:{n:'Lucratividade real',g:'CEO',tip:'KPI 1 · Mensal. MC real dos contratos ativos − custo total de backoffice − custo financeiro líquido, nos meses já realizados do ano (cenário Tendência). Backoffice = despesas totais + resultado das linhas sem contrato da torre (gestão, estrutura, encerrados).',f:(L,x)=>{const r=kLuc(x),c=kComum(x),u=c?kLuc(x,[c]):null;return [mny(r.v),(u?`${mesN(c)}: ${mny(u.v)} · `:'')+`MC ${mny(r.mcA)} · backoffice ${mny(r.bo)} · financeiro ${mny(r.df)}`]}},
+ k2:{n:'ΔMC forecast vs baseline',g:'CEO',tip:'KPI 2 · Mensal (quinzenal para críticos). Σ(MC da Tendência − MC da Linha de base) no ciclo de vida dos contratos ativos. Negativo = margem futura já comprometida.',f:(L,x)=>{const D=kDmc(x),d=D.reduce((s_,z)=>s_+z.d,0),b=D.reduce((s_,z)=>s_+z.b,0),n=D.filter(z=>z.d<0).length;if(!D.some(z=>z.b))return ['—','sem linha de base lançada'];return [(d>=0?'+':'−')+mny(Math.abs(d)),`${b?pct(d/Math.abs(b)):'—'} da MC base · ${n} contrato${n===1?'':'s'} em erosão`]}},
+ k3:{n:'Caixa em risco no mês',g:'CEO',tip:'KPI 3 · Semanal. Faturamento do mês em risco ÷ faturamento planejado do mês (cenário Replanejado). O valor em risco vem da avaliação do gestor no contrato; contratos paralisados sem avaliação contam o mês inteiro.',f:(L,x)=>{const c=kCx(x);if(!c.plan)return ['—','sem faturamento planejado em '+mesN(c.m)];return [pct(c.risk/c.plan),`${mny(c.risk)} de ${mny(c.plan)} · ${c.ev} de ${c.n} contratos avaliados no mês`]}},
+ k4:{n:'Backoffice / receita',g:'CEO',tip:'KPI 4 · Mensal. Custo de backoffice ÷ receita real, no ano. A linha de baixo compara os 3 últimos meses realizados com os 3 anteriores (subiu = estrutura mais pesada).',f:(L,x)=>{const r=kLuc(x);if(!r.rec)return ['—','sem receita realizada'];const c=kComum(x);let sub='';if(c){const ms=MKEYS(+c.slice(0,4)).filter(m=>m<=c),a=ms.slice(-3),b=ms.slice(-6,-3);if(b.length===3){const A=kLuc(x,a),B=kLuc(x,b),pa=A.rec?A.bo/A.rec:0,pb=B.rec?B.bo/B.rec:0,dp=Math.round((pa-pb)*1000)/10;sub=`3 últimos meses ${pct(pa)} vs ${pct(pb)} (${dp>0?'+':''}${dp.toLocaleString('pt-BR')} p.p.) · `}}return [pct(r.bo/r.rec),sub+mny(r.bo)+' no ano']}},
+ k5:{n:'Risco contratual e qualidade',g:'CEO',tip:'KPI 5 · Semanal/mensal. Nº de contratos ativos com risco crítico ativo (multa, glosa, perda de aceite ou risco reputacional), conforme a última avaliação do gestor.',f:(L,x)=>{const A=S.sgcp.p.filter(p=>ATIVO(p)&&kTor(x).includes(p.tr)),c=A.filter(p=>{const a=avUlt(p);return a&&a.rc}),ev=A.filter(avUlt).length;if(!ev)return ['—','nenhum contrato avaliado ainda'];const t={};c.forEach(p=>(avUlt(p).rt||[]).forEach(k=>t[k]=(t[k]||0)+1));return [String(c.length),(Object.entries(t).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(' · ')||'nenhum risco crítico')+` · ${ev} de ${A.length} avaliados`]}},
+ k6:{n:'Governabilidade do portfólio',g:'CEO',tip:'KPI 6 · Semanal. Score = 0,4 × completude do Portfolio Pack + 0,3 × % de contratos avaliados nos últimos 45 dias + 0,3 × % de ações de reunião no prazo. Portfolio Pack: gerente, datas reais, valor, orçamento, cronograma, plano financeiro do ano, cliente e avaliação.',f:(L,x)=>{const g=kGov(x);if(!g)return ['—','sem contratos ativos'];return [pct(g.sc),`pack ${pct(g.comp)} · avaliados ${pct(g.aval)} · ações ${g.pr==null?'—':pct(g.pr)}`]}},
+ k7:{n:'Concentração de risco',g:'CEO',tip:'KPI 7 · Mensal. Score = maior entre: % da MC nos 5 maiores contratos; % do caixa em risco nos 3 contratos de maior risco; % da erosão de MC nos 3 contratos com maior erosão.',f:(L,x)=>{const D=kDmc(x),mcs=D.map(z=>Math.max(0,z.f)),tm=mcs.reduce((a,b)=>a+b,0),a=tm?top(mcs,5)/tm:0;const c=kCx(x),rs=c.R.map(z=>z.r),tr=rs.reduce((a,b)=>a+b,0),b=tr?top(rs,3)/tr:0;const er=D.map(z=>Math.max(0,-z.d)),te=er.reduce((a,b)=>a+b,0),e=te?top(er,3)/te:0;const M=[[a,'MC top 5'],[b,'caixa em risco top 3'],[e,'erosão de MC top 3']].sort((p,q)=>q[0]-p[0]);return [pct(M[0][0]),`maior: ${M[0][1]} · MC ${pct(a)} · caixa ${tr?pct(b):'—'} · erosão ${te?pct(e):'—'}`]}},
+ k8:{n:'Pipeline estratégico',g:'CEO',det:'pipe',tip:'KPI 8 · Mensal. Cobertura = Σ(valor da proposta × probabilidade × fator estratégico) ÷ receita a repor no ano seguinte. Valores por torre em SGCP → Pipeline; clique na lupa para o detalhamento.',f:(L,x)=>{const k=kPR(x);if(!k.R.length)return ['—','pipeline ainda não lançado'];return [cob(k.p,k.nec),`ponderado ${mny(k.p)} ÷ necessidade ${k.ano} ${mny(k.nec)} · ${k.op} oportunidades`]}}
+};
+Object.assign(MET,MET_CEO);
 const ALL={all:true,perfis:[],setores:[],users:[]};
 const KF=[['rec','Receita do ano','Receita consolidada das torres no cenário escolhido'],['mc','Margem (MC)','Margem de contribuição consolidada'],['lr','Lucro realizado','Lucro consolidado no ano'],['ytd','Realizado até o mês','Receita dos meses já fechados']];
 const kAcc=k=>((S.sgcp.kacc||{})[k])||ALL;
@@ -1389,14 +1434,50 @@ function sgTorre(){
  $('#tvCut')?.addEventListener('change',e=>{if(!tv.tr)return;S.sgcp.tfin=S.sgcp.tfin||{};const a=S.sgcp.tfin[tv.tr]=S.sgcp.tfin[tv.tr]||{};a._cut=a._cut||{};a._cut[tv.cen]=e.target.value;log(`Definiu realizado até ${e.target.value||'nenhum mês'} (${CEN.find(c=>c[0]===tv.cen)[1]})`,'SGCP');save();sgTorre()});
  B.querySelectorAll('input.cell').forEach(inp=>inp.addEventListener('change',()=>{const v=Math.max(0,+String(inp.value).replace(/\./g,'').replace(',','.')||0),k=inp.dataset.tk,m=inp.dataset.tm2;S.sgcp.tfin=S.sgcp.tfin||{};const a=S.sgcp.tfin[tv.tr]=S.sgcp.tfin[tv.tr]||{},b=a[tv.cen]=a[tv.cen]||{},c=b[m]=b[m]||{};c[k]=v;log(`Lançou ${k==='dt'?'despesas totais':'despesas financeiras'} ${m} (${CEN.find(x=>x[0]===tv.cen)[1]}, ${(TR(tv.tr)||{}).n}): ${money(v)}`,'SGCP');save();sgTorre()}));
 }
+
+/* ---------- Avaliação do contrato (alimenta KPIs 3, 5, 6 e 7) ---------- */
+const RT=['Multa','Glosa','Perda de aceite','Reputacional','Outro'];
+function avHTML(p,l){const a=avUlt(p),u=me(),pode=l>=2||(u&&p.gid===u.id),d=a?dd(a.d,DS(TODAY())):null;
+ return `<div class="avb ${!a||d>45?'warn':''}"><div><b>Avaliação do gestor</b><span>${a?`${fmtD2(a.d)} (${d===0?'hoje':`há ${d} dia${d===1?'':'s'}`}) por ${esc(a.por||'—')} · faturamento do mês em risco ${mny(+a.fr||0)} · ${a.rc?`<em class="rc">risco crítico: ${esc((a.rt||[]).join(', ')||'sim')}</em>`:'sem risco crítico'}${a.obs?` · ${esc(a.obs)}`:''}`:'Contrato ainda não avaliado. A avaliação alimenta os indicadores de caixa em risco, risco contratual e governabilidade.'}${a&&d>45?' · <b>avaliação vencida (mais de 45 dias)</b>':''}</span></div>${pode?`<button class="btn" id="avB">${a?'Nova avaliação':'Avaliar contrato'}</button>`:''}</div>`}
+function avForm(p){const m=kNow(),pl=+(pFm(p,'repl',m)||{}).rec||0,a=avUlt(p);
+ const o=modal(`<h3>Avaliação do contrato</h3><p class="sample" style="margin:0 0 14px">${esc(p.c)} · ${esc(p.n)}. Faça pelo menos a cada 45 dias, de preferência toda semana.</p><form id="avF">
+ <div class="fld"><label for="avFr">Faturamento de ${mesN(m)} em risco (R$)</label><input id="avFr" type="number" min="0" step="0.01" value="${a&&kMk(a.d)===m?+a.fr||0:0}"><small class="sample">Planejado para o mês (Replanejado): ${mny(pl)}</small></div>
+ <label class="chk"><input type="checkbox" id="avRc" ${a&&a.rc?'checked':''}> Há risco contratual crítico ativo</label>
+ <div class="fld" id="avRtW" ${a&&a.rc?'':'hidden'}><label>Tipo de risco</label><div style="display:flex;flex-wrap:wrap;gap:8px 16px">${RT.map(t=>`<label class="chk" style="margin:0;min-height:36px"><input type="checkbox" name="avRt" value="${t}" ${a&&(a.rt||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div></div>
+ <div class="fld"><label for="avO">Observação</label><textarea id="avO" rows="2" placeholder="O que está acontecendo e o que será feito"></textarea></div>
+ <button class="btn pri">Registrar avaliação</button></form>${(p.av||[]).length?`<h4 style="font-size:14px;margin:18px 0 6px">Histórico</h4>${(p.av||[]).slice(-6).reverse().map(z=>`<p class="sample" style="margin:0 0 6px">${fmtD2(z.d)} · ${esc(z.por||'')} · ${mny(+z.fr||0)} em risco${z.rc?' · risco crítico: '+esc((z.rt||[]).join(', ')):''}${z.obs?' · '+esc(z.obs):''}</p>`).join('')}`:''}`);
+ const F=o.querySelector('#avF');o.querySelector('#avRc').onchange=e=>o.querySelector('#avRtW').hidden=!e.target.checked;
+ F.onsubmit=e=>{e.preventDefault();const rc=o.querySelector('#avRc').checked,rt=rc?[...F.querySelectorAll('input[name=avRt]:checked')].map(i=>i.value):[];if(rc&&!rt.length)return toast('Escolha o tipo de risco');
+  const z={d:DS(TODAY()),fr:Math.max(0,+o.querySelector('#avFr').value||0),rc,rt,obs:o.querySelector('#avO').value.trim(),por:(me()||{}).n||''};p.av=[...(p.av||[]),z].slice(-30);
+  log(`Avaliou o contrato ${p.c} (${mny(z.fr)} em risco${rc?', risco crítico: '+rt.join(', '):''})`,'SGCP');save();o.querySelector('.x').click();sgcpV();toast('Avaliação registrada')}}
+/* ---------- Pipeline estratégico (KPI 8) ---------- */
+const nB=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function pipeTab(k){const mx=Math.max(1.5,...k.R.map(r=>r.nec?r.p/r.nec:0));
+ return `<div class="panel" style="padding:12px 16px"><div class="scroll"><table class="sgt" style="min-width:900px"><thead><tr><th>Torre</th><th>Oportunidades</th><th>Pipeline bruto</th><th>Pipeline ponderado</th><th>Necessidade ${k.ano}</th><th>Cobertura</th><th style="width:22%"></th></tr></thead><tbody>${k.R.map(r=>{const c=r.nec?r.p/r.nec:0;return `<tr><td><b>${esc(r.n)}</b><small>${(r.tr||[]).map(id=>esc((TR(id)||{sg:''}).sg)).join(' + ')}</small></td><td>${r.op}</td><td>${money(+r.b)}</td><td>${money(+r.p)}</td><td>${mny(+r.nec)}</td><td class="${c<1?'neg':''}"><b>${cob(+r.p,+r.nec)}</b></td><td><div class="cvb"><i class="${c<1?'lo':''}" style="width:${Math.min(100,c/mx*100)}%"></i><span style="left:${100/mx}%"></span></div></td></tr>`}).join('')}
+ <tr class="tot"><td><b>Total</b></td><td><b>${k.op}</b></td><td><b>${money(k.b)}</b></td><td><b>${money(k.p)}</b></td><td><b>${mny(k.nec)}</b></td><td><b>${cob(k.p,k.nec)}</b></td><td></td></tr></tbody></table></div><p class="sample" style="margin:10px 4px 4px">A linha vertical marca cobertura 1,0× (pipeline ponderado igual à necessidade). Abaixo dela, a torre não repõe a receita do ano com o pipeline atual.</p></div>`}
+function pipeDet(){const k=kPR(null);if(!k.R.length)return '<div class="panel"><p class="sample" style="margin:0">Pipeline ainda não lançado. Cadastre os valores em SGCP → Pipeline.</p></div>';
+ const low=k.R.filter(r=>r.nec&&r.p/r.nec<1);
+ return `<div class="kpis">${kv('Cobertura',cob(k.p,k.nec),'ponderado ÷ necessidade '+k.ano)}${kv('Pipeline ponderado',mny(k.p),pct(k.b?k.p/k.b:0)+' do bruto')}${kv('Pipeline bruto',mny(k.b),k.op+' oportunidades')}${kv('Necessidade '+k.ano,mny(k.nec),low.length?`${low.length} torre${low.length>1?'s':''} abaixo de 1,0×`:'todas as torres cobertas')}</div>${pipeTab(k)}${k.at?`<p class="sample" style="margin:12px 0 0">Valores de referência atualizados em ${fmtD2(k.at)}.</p>`:''}`}
+function sgPipe(){const l=lvl(me(),'sgcp'),P=S.sgcp.piper=S.sgcp.piper||{ano:2027,rows:[]},k=kPR(null);
+ $('#sgb').innerHTML=pipeDet().replace(/<p class="sample" style="margin:12px 0 0">Valores[^<]*<\/p>/,'')+(l>=3?`<div class="panel" style="margin-top:24px"><div class="ph"><div><h3>Atualizar valores</h3><p class="sample" style="margin:4px 0 0">Lance os totais por torre a partir da planilha de pipeline (Σ valor × probabilidade × fator estratégico). A cobertura é recalculada na hora.</p></div></div><form id="prF">
+ <div class="g2" style="max-width:520px"><div class="fld"><label for="prA">Ano da necessidade</label><input id="prA" type="number" value="${P.ano||2027}"></div><div class="fld"><label for="prD">Data de referência</label><input id="prD" type="date" value="${P.at||DS(TODAY())}"></div></div>
+ <div class="scroll"><table class="sgt" style="min-width:1000px"><thead><tr><th>Torre (agrupamento)</th><th>Torres do SGCP</th><th>Oportunidades</th><th>Pipeline bruto (R$)</th><th>Pipeline ponderado (R$)</th><th>Necessidade (R$)</th><th></th></tr></thead><tbody>${(P.rows||[]).map((r,i)=>`<tr><td><input data-r="${i}" data-k="n" value="${esc(r.n)}" aria-label="Nome"></td><td>${S.sgcp.torres.map(t=>`<label class="chk" style="margin:0;min-height:28px;font-size:13px"><input type="checkbox" data-r="${i}" data-k="tr" value="${t.id}" ${(r.tr||[]).includes(t.id)?'checked':''}> ${esc(t.sg)}</label>`).join('')}</td><td><input data-r="${i}" data-k="op" type="number" min="0" value="${r.op}" style="width:80px"></td><td><input data-r="${i}" data-k="b" type="number" step="0.01" value="${r.b}"></td><td><input data-r="${i}" data-k="p" type="number" step="0.01" value="${r.p}"></td><td><input data-r="${i}" data-k="nec" type="number" step="0.01" value="${r.nec}"></td><td><button type="button" class="lnk" data-prx="${i}">Remover</button></td></tr>`).join('')}</tbody></table></div>
+ <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri">Salvar pipeline</button><button type="button" class="btn" id="prN">Adicionar linha</button></div></form></div>`:'');
+ const F=$('#prF');if(!F)return;
+ const rd=()=>{const rows=JSON.parse(JSON.stringify(P.rows||[]));F.querySelectorAll('[data-r]').forEach(e=>{const r=rows[+e.dataset.r],k2=e.dataset.k;if(k2==='tr'){if(!r._t){r._t=1;r.tr=[]}if(e.checked)r.tr.push(e.value)}else r[k2]=k2==='n'?e.value.trim():(+e.value||0)});rows.forEach(r=>delete r._t);return rows};
+ $('#prN').onclick=()=>{P.rows=rd();P.rows.push({id:'pr'+Date.now(),n:'Nova torre',tr:[],op:0,b:0,p:0,nec:0});sgPipe()};
+ F.querySelectorAll('[data-prx]').forEach(b=>b.onclick=()=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmar';return}P.rows=rd();P.rows.splice(+b.dataset.prx,1);save();sgPipe()});
+ F.onsubmit=e=>{e.preventDefault();P.rows=rd();P.ano=+$('#prA').value||P.ano;P.at=$('#prD').value;const k2=kPR(null);log(`Atualizou o pipeline estratégico (cobertura ${cob(k2.p,k2.nec)})`,'SGCP');save();sgPipe();toast('Pipeline atualizado')};
+}
 /* ---------- Projeto (detalhe) ---------- */
 function sgProj(banner,l){
  const p=cur(),nR=S.reun.filter(r=>r.vinc===p.id).length,tabs=[['resumo','SteerCo'],['reun',`Reuniões${nR?` (${nR})`:''}`],['dre','Demonstrativo'],['contrato','Contrato e aditivos'],['crono','Cronograma'],['fin','Financeiro']];
  $('#ttl').textContent='SGCP · '+p.c;
  $('#main').innerHTML=banner+`<button class="lnk" data-sg="back">← Voltar ao portfólio</button>
  <div class="phero"><div><small class="cd">${esc(p.c)} · ${esc(p.ct)}</small><h1>${esc(p.n)}</h1><p>${[trN(p),p.cl,p.t!==trN(p)?p.t:'',p.uf].filter(Boolean).map(esc).join(' · ')}</p><div class="gpm">${ic('rh')}<span>Gerente de projeto:</span>${l>=2?`<select id="pGid" aria-label="Gerente de projeto" class="${p.gid?'':'warn'}"><option value="">Não informado</option>${S.users.filter(u=>u.ativo||u.id===p.gid).sort((a,b)=>a.n.localeCompare(b.n)).map(u=>`<option value="${u.id}" ${u.id===p.gid?'selected':''}>${esc(u.n)}</option>`).join('')}</select>`:`<b>${esc(p.gid?uN(p.gid):'Não informado')}</b>`}</div></div><div class="pa">${stPill(p)}<button class="btn go" data-sg="pdf">${ic('docs')}Gerar relatório</button>${l>=2?`<button class="btn" data-sg="edit">Editar</button>`:''}${l>=3?`<button class="btn" data-sg="del">Excluir</button>`:''}</div></div>
- ${p.est?`<div class="pv" style="background:light-dark(#FFF3D6,#3a2f10);color:light-dark(#6B4A00,#FFD27A)">Importado da planilha da torre (${esc(p.orig||p.ct)}). Valores mensais fiéis à planilha; datas, avanço físico e gestor são estimados ou não informados. Edite o projeto para corrigir.</div>`:''}<div class="seg">${tabs.map(([k,t])=>`<button data-pt="${k}" class="${sg.ptab===k?'on':''}">${t}</button>`).join('')}</div><div id="pb"></div>`;
+ ${p.est?`<div class="pv" style="background:light-dark(#FFF3D6,#3a2f10);color:light-dark(#6B4A00,#FFD27A)">Importado da planilha da torre (${esc(p.orig||p.ct)}). Valores mensais fiéis à planilha; datas, avanço físico e gestor são estimados ou não informados. Edite o projeto para corrigir.</div>`:''}${avHTML(p,l)}<div class="seg">${tabs.map(([k,t])=>`<button data-pt="${k}" class="${sg.ptab===k?'on':''}">${t}</button>`).join('')}</div><div id="pb"></div>`;
  $('#pGid')?.addEventListener('change',e=>{const q=cur();q.gid=e.target.value;q.g=q.gid?uN(q.gid):'Não informado';log(`Definiu gerente de ${q.c}: ${q.g}`,'SGCP');save();sgcpV();toast('Gerente atualizado')});
+ $('#avB')?.addEventListener('click',()=>avForm(cur()));
  ({reun:pReun,dre:pDre,resumo:pResumo,contrato:pContrato,crono:pCrono,fin:pFin})[sg.ptab](p,l);
 }
 
@@ -1969,6 +2050,22 @@ function rhV(){
 function migrar(){S.mig=S.mig||[];let ch=false;
  if(!S.mig.includes('ceo')){if(!S.perfis.some(p=>p.id==='ceo'))S.perfis.push({id:'ceo',n:'CEO',d:'Visão executiva de toda a empresa',p:{forms:1,mkt:1,ti:1,rh:1,sms:1,frota:1,docs:1,sgcp:2,reun:2},ia:true});S.mig.push('ceo');ch=true}
  if(!S.mig.includes('ia')){S.perfis.forEach(p=>{if(p.ia==null)p.ia=p.id==='ges'});S.mig.push('ia');ch=true}
+ if(!S.mig.includes('kpiceo')&&S.sgcp&&S.sgcp.ind){const acc={all:false,perfis:['ceo'],setores:[],users:[]};['k1','k2','k3','k4','k5','k6','k7','k8'].forEach(k=>{if(!S.sgcp.ind.some(x=>x.m===k))S.sgcp.ind.push({id:'i_'+k,n:MET[k].n,m:k,tr:'',desc:MET[k].tip,acc:JSON.parse(JSON.stringify(acc)),at:true})});
+  S.sgcp.ind.forEach(x=>{if(!/^k\d$/.test(x.m)&&x.acc.all){x.acc=accSet(x.acc,'ceo',false)}else if(!/^k\d$/.test(x.m))x.acc.perfis=x.acc.perfis.filter(z=>z!=='ceo')});
+  S.sgcp.kacc=S.sgcp.kacc||{};KF.forEach(([k])=>{S.sgcp.kacc[k]=accSet(kAcc(k),'ceo',false)});S.mig.push('kpiceo');ch=true}
+ if(!S.mig.includes('pipe27')){S.sgcp.piper=S.sgcp.piper||{ano:2027,rows:[]};if(!(S.sgcp.piper.rows||[]).length){S.sgcp.piper={ano:2027,at:'2026-12-22',rows:[
+  {id:'pr1',n:'Gerenciamento',tr:['t1797270323121'],op:10,b:146945146.07,p:24154085.69,nec:15700000},
+  {id:'pr2',n:'Projetos (inclui Dutos)',tr:['t1797274881633'],op:13,b:44295940.85,p:14848376.90,nec:10000000},
+  {id:'pr3',n:'Geotecnologia (inclui Mapeamento e Sistemas)',tr:['t1797274897416','t1797274799232'],op:6,b:34998039.36,p:9499803.94,nec:9100000},
+  {id:'pr4',n:'Geotecnia',tr:['t1797274163398'],op:4,b:12215139.36,p:1221513.94,nec:7000000}]}}S.mig.push('pipe27');ch=true}
+ if(!S.mig.includes('newsdemo')){if(!(S.news||[]).length){const N=[
+  ['Portal Engefoto entra no ar em fase piloto','A nova intranet reúne notícias, aniversariantes e os sistemas internos em um só lugar, com acesso pelo e-mail corporativo.','Institucional','22/12','O Portal Engefoto começa a funcionar em fase piloto. Nele ficam as notícias da empresa, o mural de comunicados, os aniversariantes do mês e os sistemas internos, como o SGCP, a Gestão de Reuniões e os Chamados de TI.\n\nCada colaborador vê os sistemas de acordo com o seu perfil de acesso. Sugestões e ajustes podem ser enviados pelo sistema de Chamados de TI.'],
+  ['Recesso de fim de ano: confira a escala de plantão','Funcionamento administrativo reduzido entre o Natal e o Ano-Novo, com plantão mantido para as equipes de campo e o TI.','RH','19/12','Durante o recesso, o atendimento administrativo funciona em escala reduzida. As equipes de campo seguem com plantão conforme a programação de cada projeto, e o TI mantém atendimento para chamados urgentes.\n\nEm caso de dúvida sobre a sua escala, fale com o seu gestor ou com o RH.'],
+  ['Programa de IA: trilhas de capacitação começam em 2027','Colaboradores terão trilhas práticas para usar inteligência artificial no dia a dia, do básico ao avançado.','Treinamento','17/12','A Engefoto vai estruturar níveis de maturidade no uso de inteligência artificial, com trilhas de capacitação práticas para cada área. O objetivo é ganhar tempo em tarefas repetitivas e apoiar a análise de dados dos projetos.\n\nAs inscrições para a primeira turma serão divulgadas aqui no portal.'],
+  ['DDS digital: diálogo de segurança registrado pelo celular','O diálogo diário de segurança passa a ser registrado com assinatura e foto da equipe, direto do campo.','SMS','15/12','O registro do DDS passa a ser digital. O encarregado preenche o tema, coleta as assinaturas e anexa uma foto da equipe pelo celular, sem papel.\n\nOs registros ficam disponíveis para consulta da equipe de SMS e dos gestores de projeto.'],
+  ['Contratos passam a ter avaliação periódica do gestor','Cada gestor registra no SGCP o faturamento em risco e os riscos contratuais dos seus contratos.','Gestão','12/12','Para antecipar problemas de caixa e de qualidade, os gestores de projeto passam a avaliar seus contratos no SGCP, pelo menos a cada 45 dias. A avaliação registra o faturamento do mês em risco e os riscos contratuais críticos, como multa, glosa ou perda de aceite.\n\nAs informações alimentam os indicadores da diretoria.'],
+  ['Boas práticas para operações com drones em campo','Checklist pré-voo, condições climáticas e comunicação com a equipe: os cuidados que evitam retrabalho.','Operação','10/12','Antes de cada voo, confira a bateria, a calibração dos sensores, as condições de vento e a autorização do espaço aéreo. Combine com a equipe de solo os pontos de controle e os horários de voo.\n\nUm bom planejamento evita voos repetidos e garante a qualidade do produto entregue ao cliente.']];
+  S.news=N.map(([t,r,c,d,tx],k)=>({id:'nx'+k,t,r,c,d,tx,img:'',pub:true,ex:true}))}S.mig.push('newsdemo');ch=true}
  if(ch)save()}
 if(!SH)try{migrar()}catch(e){}
 /* ---------- Sessão salva ---------- */
@@ -1986,7 +2083,7 @@ if(S.me&&me()){$('#pub').hidden=true;$('#app').hidden=false;go('home')}
  const PARTS={
   users:[()=>S.users,v=>S.users=v,null],perfis:[()=>S.perfis,v=>S.perfis=v,null],news:[()=>S.news,v=>S.news=v,[]],mural:[()=>S.mural,v=>S.mural=v,[]],pops:[()=>S.pops,v=>S.pops=v,[]],aniv:[()=>S.aniv,v=>S.aniv=v,[]],
   config:[()=>({vis:S.vis,cut:S.sgcp.cut||{},hero:S.heroImg||'',mig:S.mig||[],kacc:S.sgcp.kacc||{}}),v=>{S.vis=v.vis||{rh:true,mkt:true};S.sgcp.cut=v.cut||{};S.mig=v.mig||[];S.sgcp.kacc=v.kacc||{};if(v.hero)S.heroImg=v.hero;else delete S.heroImg},{vis:{rh:true,mkt:true},cut:{},hero:''}],
-  torres:[()=>S.sgcp.torres,v=>S.sgcp.torres=v,[]],ind:[()=>S.sgcp.ind,v=>S.sgcp.ind=v,null],tfin:[()=>S.sgcp.tfin||{},v=>S.sgcp.tfin=v,{}],snap:[()=>S.sgcp.snap||{},v=>S.sgcp.snap=v,{}]
+  torres:[()=>S.sgcp.torres,v=>S.sgcp.torres=v,[]],ind:[()=>S.sgcp.ind,v=>S.sgcp.ind=v,null],tfin:[()=>S.sgcp.tfin||{},v=>S.sgcp.tfin=v,{}],snap:[()=>S.sgcp.snap||{},v=>S.sgcp.snap=v,{}],pipe:[()=>S.sgcp.pipe||[],v=>S.sgcp.pipe=v,[]],piper:[()=>S.sgcp.piper||{ano:2027,rows:[]},v=>S.sgcp.piper=v,{ano:2027,rows:[]}]
  };
  const keep={users:JSON.parse(JSON.stringify(DEF_USERS)),perfis:JSON.parse(JSON.stringify(S.perfis)),ind:JSON.parse(JSON.stringify(S.sgcp.ind||[]))};
  const wr=(path,obj)=>{const j=JSON.stringify(obj);if(last[path]===j)return;last[path]=j;chain[path]=(chain[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(j))).catch(e=>{delete last[path];toast(e&&e.code==='invalid_argument'?'Você não tem permissão para salvar no piloto (peça acesso de Contribuidor).':'Não foi possível salvar: '+((e&&e.message)||'erro'))})};
